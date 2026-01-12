@@ -1,0 +1,3528 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SNOMED-CT Mapping System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #1e3c72 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 98%;
+            max-width: 1800px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #1e3c72 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .auth-container {
+            max-width: 450px;
+            margin: 50px auto;
+            padding: 40px;
+        }
+
+        .auth-tabs {
+            display: none;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .auth-tab.active {
+            color: #1e3c72;
+            border-bottom-color: #1e3c72;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 700;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1.1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #1e3c72;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .main-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .nav-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            background: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border-color: #1e3c72;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .section {
+            display: none;
+            padding: 20px;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .add-btn {
+            padding: 12px 30px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .add-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 100vw;
+            height: 100vh;
+            max-width: none;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #1e3c72;
+        }
+
+        .close-btn {
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 20px 30px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 2000;
+            transform: translateX(400px);
+            transition: transform 0.3s;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .notification.small {
+            padding: 10px 15px;
+            font-size: 0.9em;
+            transform: translateX(200px);
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, #f44336 0%, #da190b 100%);
+        }
+
+        .user-info {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logout-btn {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid white;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .mapping-form {
+            display: grid;
+            gap: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-row.three-cols {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1.1em;
+        }
+
+        .resume-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .resume-section h3 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .action-cell {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .action-btn:hover {
+            background: #0b7dda;
+        }
+
+        .delete-btn {
+            background: #f44336;
+        }
+
+        .delete-btn:hover {
+            background: #da190b;
+        }
+
+        .mapped {
+            background-color: #e8f5e8;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .multi-select-options {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            margin-top: 5px;
+        }
+
+        #medicationOptions {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .multi-select-option {
+            padding: 8px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .multi-select-option:hover {
+            background: #f5f5f5;
+        }
+
+        .multi-select-option.selected {
+            background: #e3f2fd;
+            font-weight: bold;
+        }
+
+        .selected-items {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 6px;
+            min-height: 30px;
+        }
+
+        .selected-item {
+            display: inline-block;
+            background: #1e3c72;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin: 2px;
+            font-size: 0.9em;
+        }
+
+        .selected-item .remove {
+            margin-left: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .small-btn {
+            padding: 8px 16px;
+            font-size: 0.9em;
+        }
+
+        .header-buttons {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Full Screen Modal Styles */
+        .full-screen-modal {
+            background: none;
+        }
+
+        .modal-content.full-screen {
+            padding: 0;
+            border-radius: 0;
+            width: 100vw;
+            height: 100vh;
+            max-width: none;
+            overflow: hidden;
+        }
+
+        .modal-content.full-screen form {
+            padding: 30px;
+            height: 100%;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+
+        /* View Data Modal Styles */
+        .view-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .view-modal.active {
+            display: flex;
+        }
+
+        .view-modal-content {
+            background: white;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px) scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .view-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 30px 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .view-modal-header h2 {
+            color: #1e3c72;
+            margin: 0;
+            font-size: 1.5em;
+        }
+
+        .view-modal-body {
+            padding: 20px 30px;
+        }
+
+        .data-section {
+            margin-bottom: 20px;
+        }
+
+        .data-section h3 {
+            color: #1e3c72;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 5px;
+        }
+
+        .data-row {
+            display: flex;
+            margin-bottom: 8px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .data-label {
+            font-weight: 600;
+            color: #555;
+            min-width: 140px;
+            flex-shrink: 0;
+        }
+
+        .data-value {
+            color: #333;
+            flex: 1;
+            word-wrap: break-word;
+        }
+
+        .view-modal-footer {
+            padding: 15px 30px 25px;
+            text-align: center;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .view-close-btn {
+            padding: 10px 25px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .view-close-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 60, 114, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 SNOMED-CT Mapping System</h1>
+            <p>Sistem Pemetaan Resume Medis dengan SNOMED-CT</p>
+            <div class="user-info" id="userInfo" style="display: none;">
+                <span id="userName"></span>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <!-- Auth Container -->
+        <div class="auth-container" id="authContainer">
+            <h2 style="text-align: center; color: #1e3c72; margin-bottom: 30px;">Login Sistem</h2>
+
+            <form class="auth-form active" id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="loginUsername" placeholder="Masukkan username" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <div style="position: relative;">
+                        <input type="password" id="loginPassword" placeholder="Masukkan password" required style="padding-right: 45px;">
+                        <span onclick="togglePassword()" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 1.2em;">👁️</span>
+                    </div>
+                </div>
+                <button type="submit" class="btn">Masuk</button>
+            </form>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <div class="nav-bar">
+                <button class="nav-btn active" onclick="showSection('dashboard')">📊 Dashboard</button>
+                <button class="nav-btn" onclick="showSection('patients')">👥 Pendaftaran Pasien</button>
+                <button class="nav-btn" onclick="showSection('mapping')">📋 Mapping Resume</button>
+                <button class="nav-btn" onclick="showSection('diagnosis')">🩺 Database Diagnosis</button>
+                <button class="nav-btn" onclick="showSection('procedures')">⚕️ Database Tindakan</button>
+                <button class="nav-btn" onclick="showSection('medications')">💊 Database Obat</button>
+                <button class="nav-btn" onclick="showSection('findings')">🤒 Database Keluhan</button>
+            </div>
+
+            <!-- Dashboard Section -->
+            <div class="section" id="dashboard">
+                <h2 style="margin-bottom: 20px;">Dashboard</h2>
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <h3 id="totalMappings">0</h3>
+                        <p>Total Mapping</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="totalPatients">0</h3>
+                        <p>Total Kunjungan</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="totalDiagnosis">0</h3>
+                        <p>Database Diagnosis</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="totalProcedures">0</h3>
+                        <p>Database Tindakan</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="totalMedications">0</h3>
+                        <p>Database Obat</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="totalFindings">0</h3>
+                        <p>Database Keluhan</p>
+                    </div>
+                </div>
+
+                <h3>Resume Medis Terbaru</h3>
+                <div class="table-container">
+                    <table id="recentMappingsTable">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Nama Pasien</th>
+                                <th>Tanggal</th>
+                                <th>Diagnosis</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentMappingsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Patient Registration Section -->
+            <div class="section" id="patients">
+                <h2>Pendaftaran Pasien</h2>
+                <button class="add-btn" onclick="openPatientModal()">+ Daftar Pasien Baru</button>
+                <button class="add-btn" onclick="openReturningPatientModal()" style="background: #2196F3; margin-left: 10px;">+ Daftar Pasien Lama</button>
+
+                <div class="search-box">
+                    <input type="text" placeholder="🔍 Cari pasien..." oninput="searchPatients(this.value)">
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>No Rekam Medis</th>
+                                <th>Nama Pasien</th>
+                                <th>Jenis Kelamin</th>
+                                <th>Tanggal Lahir</th>
+                                <th>Alamat</th>
+                                <th>No. Telepon</th>
+                                <th>Poli Tujuan</th>
+                                <th>Cara Pembayaran</th>
+                                <th>Tanggal Daftar</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patientsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Mapping Section -->
+            <div class="section" id="mapping">
+                <h2>Mapping Resume Medis</h2>
+                <button class="add-btn" onclick="openMappingModal()">+ Tambah Mapping Baru</button>
+                
+                <div class="search-box">
+                    <input type="text" placeholder="🔍 Cari resume medis..." oninput="searchMappings(this.value)">
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Nama Pasien</th>
+                                <th>Jenis Kelamin</th>
+                                <th>Usia</th>
+                                <th>Diagnosis</th>
+                                <th>Tanggal</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mappingsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Diagnosis Database -->
+            <div class="section" id="diagnosis">
+                <h2>Database Diagnosis SNOMED-CT</h2>
+                <button class="add-btn" onclick="openAddModal('diagnosis')">+ Tambah Diagnosis</button>
+                
+                <div class="search-box">
+                    <input type="text" placeholder="🔍 Cari diagnosis..." oninput="searchTable('diagnosisBody', this.value)">
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Kode SNOMED-CT</th>
+                                <th>Display Name (FSN)</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="diagnosisBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Procedures Database -->
+            <div class="section" id="procedures">
+                <h2>Database Tindakan SNOMED-CT</h2>
+                <button class="add-btn" onclick="openAddModal('procedures')">+ Tambah Tindakan</button>
+                
+                <div class="search-box">
+                    <input type="text" placeholder="🔍 Cari tindakan..." oninput="searchTable('proceduresBody', this.value)">
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Kode SNOMED-CT</th>
+                                <th>Display Name (FSN)</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="proceduresBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Medications Database -->
+            <div class="section" id="medications">
+                <h2>Database Obat-obatan SNOMED-CT</h2>
+                <button class="add-btn" onclick="openAddModal('medications')">+ Tambah Obat</button>
+                
+                <div class="search-box">
+                    <input type="text" placeholder="🔍 Cari obat..." oninput="searchTable('medicationsBody', this.value)">
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Kode SNOMED-CT</th>
+                                <th>Display Name (FSN)</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="medicationsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Findings Database -->
+            <div class="section" id="findings">
+                <h2>Database Keluhan/Temuan SNOMED-CT</h2>
+                <button class="add-btn" onclick="openAddModal('findings')">+ Tambah Keluhan</button>
+                
+                <div class="search-box">
+                    <input type="text" placeholder="🔍 Cari keluhan..." oninput="searchTable('findingsBody', this.value)">
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Kode SNOMED-CT</th>
+                                <th>Display Name (FSN)</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="findingsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mapping Modal -->
+    <div class="modal" id="mappingModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Mapping Resume Medis</h2>
+                <span class="close-btn" onclick="closeMappingModal()">&times;</span>
+            </div>
+            <form class="mapping-form" onsubmit="saveMappingData(event)">
+                <div class="resume-section">
+                    <h3>Data Pasien</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Pilih Pasien</label>
+                            <input type="text" id="selectedPatient" placeholder="Ketik nama pasien atau No Rekam Medis" oninput="filterPatientOptions()" required>
+                            <div id="selectedPatientOptions" class="multi-select-options" style="display: none;"></div>
+                        </div>
+                        <div class="form-group">
+                            <label>Jenis Kelamin</label>
+                            <input type="text" id="genderDisplay" readonly>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Usia</label>
+                            <input type="text" id="ageDisplay" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>Tanggal Masuk</label>
+                            <input type="date" id="admissionDate" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="resume-section">
+                    <h3>Keluhan & Temuan</h3>
+                    <div class="form-group">
+                        <label>Keluhan Utama</label>
+                        <input type="text" id="chiefComplaint" placeholder="Ketik keluhan atau pilih dari dropdown" oninput="filterOptions('chiefComplaint', findingsData)">
+                        <div id="chiefComplaintOptions" class="multi-select-options" style="display: none;"></div>
+                        <div class="selected-items" id="chiefComplaintSelected"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Riwayat Penyakit</label>
+                        <input type="text" id="medicalHistory" placeholder="Ketik riwayat penyakit atau pilih dari dropdown" oninput="filterOptions('medicalHistory', findingsData)">
+                        <div id="medicalHistoryOptions" class="multi-select-options" style="display: none;"></div>
+                        <div class="selected-items" id="medicalHistorySelected"></div>
+                    </div>
+                </div>
+
+                <div class="resume-section">
+                    <h3>Diagnosis</h3>
+                    <div class="form-group">
+                        <label>Diagnosis Utama</label>
+                        <input type="text" id="mainDiagnosis" placeholder="Ketik diagnosis atau pilih dari dropdown" oninput="filterOptions('mainDiagnosis', diagnosisData)">
+                        <div id="mainDiagnosisOptions" class="multi-select-options" style="display: none;"></div>
+                        <div class="selected-items" id="mainDiagnosisSelected"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Diagnosis Sekunder</label>
+                        <input type="text" id="secondaryDiagnosis" placeholder="Ketik diagnosis atau pilih dari dropdown" oninput="filterOptions('secondaryDiagnosis', diagnosisData)">
+                        <div id="secondaryDiagnosisOptions" class="multi-select-options" style="display: none;"></div>
+                        <div class="selected-items" id="secondaryDiagnosisSelected"></div>
+                    </div>
+                </div>
+
+                <div class="resume-section">
+                    <h3>Tindakan</h3>
+                    <div class="form-group">
+                        <label>Tindakan yang Dilakukan</label>
+                        <input type="text" id="procedure" placeholder="Ketik tindakan atau pilih dari dropdown" oninput="filterOptions('procedure', proceduresData)">
+                        <div id="procedureOptions" class="multi-select-options" style="display: none;"></div>
+                        <div class="selected-items" id="procedureSelected"></div>
+                    </div>
+                </div>
+
+                <div class="resume-section">
+                    <h3>Obat-obatan</h3>
+                    <div class="form-group">
+                        <label>Obat yang Diberikan</label>
+                        <input type="text" id="medication" placeholder="Pilih obat dari dropdown" readonly onclick="filterOptions('medication', medicationsData)">
+                        <div id="medicationOptions" class="multi-select-options" style="display: none;"></div>
+                        <div class="selected-items" id="medicationSelected"></div>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 30px;">
+                    <button type="button" onclick="closeMappingModal()" style="padding: 10px 20px; background: #666; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Kembali</button>
+                    <button type="submit" style="padding: 10px 20px; background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Simpan Mapping</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Data Modal -->
+    <div class="modal" id="addModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="addModalTitle">Tambah Data</h2>
+                <span class="close-btn" onclick="closeAddModal()">&times;</span>
+            </div>
+            <form onsubmit="saveNewData(event)">
+                <div class="form-group">
+                    <label>Kode SNOMED-CT</label>
+                    <input type="text" id="newCode" required>
+                </div>
+                <div class="form-group">
+                    <label>Display Name (FSN)</label>
+                    <input type="text" id="newDisplay" required>
+                </div>
+                <button type="submit" class="btn">Simpan</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Returning Patient Modal -->
+    <div class="modal" id="returningPatientModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Pendaftaran Pasien Lama</h2>
+                <span class="close-btn" onclick="closeReturningPatientModal()">&times;</span>
+            </div>
+            <div style="padding: 20px;">
+                <div class="form-group">
+                    <label>Cari Pasien (Nama atau No Rekam Medis)</label>
+                    <input type="text" id="returningPatientSearch" placeholder="Ketik nama atau No Rekam Medis pasien..." oninput="searchReturningPatients(this.value)">
+                </div>
+                <div class="table-container" style="margin-top: 20px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>No Rekam Medis</th>
+                                <th>Nama Pasien</th>
+                                <th>Jenis Kelamin</th>
+                                <th>Tanggal Lahir</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="returningPatientsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patient Registration Modal -->
+    <div class="modal full-screen-modal" id="patientModal">
+        <div class="modal-content full-screen">
+            <form onsubmit="savePatientData(event)" style="padding: 30px; height: 100%; overflow-y: auto; box-sizing: border-box;">
+                <div class="modal-header">
+                    <h2>Pendaftaran Pasien Baru</h2>
+                    <span class="close-btn" onclick="closePatientModal()">&times;</span>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                    <label>Nama Lengkap *</label>
+                    <input type="text" id="patientName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>No Rekam Medis</label>
+                        <input type="text" id="patientRecordNumber" readonly>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                    <label>NIK *</label>
+                    <input type="text" id="patientNIK" required maxlength="16" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                    <small style="color: #666; font-size: 0.9em;">NIK wajib diisi dengan angka 16 digit.</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Nama Ibu Kandung</label>
+                        <input type="text" id="patientMotherName">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                    <label>Tempat Lahir *</label>
+                    <input type="text" id="patientBirthPlace" required>
+                    </div>
+                    <div class="form-group">
+                    <label>Tanggal Lahir *</label>
+                    <input type="date" id="patientBirthDate" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                    <label>Jenis Kelamin *</label>
+                    <select id="patientGender" required>
+                            <option value="">Pilih...</option>
+                            <option value="248153007">Laki-laki</option>
+                            <option value="248152002">Perempuan</option>
+                            <option value="385633005">Tidak mengisi</option>
+                            <option value="261665006">Tidak diketahui</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                    <label>Agama *</label>
+                    <select id="patientReligion" onchange="toggleCustomReligion()" required>
+                            <option value="">Pilih...</option>
+                            <option value="Islam">Islam</option>
+                            <option value="Kristen">Kristen</option>
+                            <option value="Katolik">Katolik</option>
+                            <option value="Hindu">Hindu</option>
+                            <option value="Buddha">Buddha</option>
+                            <option value="Konghucu">Konghucu</option>
+                            <option value="Penghayat">Penghayat</option>
+                            <option value="lain-lain">Lain-lain</option>
+                        </select>
+                        <input type="text" id="customReligion" placeholder="Masukkan agama lainnya" style="display: none; margin-top: 5px;">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                    <label>Suku</label>
+                    <select id="patientEthnicity">
+                            <option value="">Pilih Suku...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                    <label>Bahasa yang Dikuasai</label>
+                    <input type="text" id="patientLanguages">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                    <label>Pendidikan</label>
+                    <select id="patientEducation">
+                            <option value="">Pilih Pendidikan...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                    <label>Pekerjaan</label>
+                    <select id="patientOccupation">
+                            <option value="">Pilih Pekerjaan...</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                    <label>Status Perkawinan</label>
+                    <select id="patientMaritalStatus">
+                            <option value="">Pilih...</option>
+                            <option value="Belum Menikah">Belum Menikah</option>
+                            <option value="Menikah">Menikah</option>
+                            <option value="Cerai">Cerai</option>
+                            <option value="Janda/Duda">Janda/Duda</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                    <label>No. Telepon *</label>
+                    <input type="tel" id="patientPhone" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                    <label>Poli Tujuan *</label>
+                    <select id="patientPoli" required>
+                            <option value="">Pilih Poli Tujuan...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                    <label>Cara Pembayaran *</label>
+                    <select id="patientPayment" required>
+                            <option value="">Pilih...</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                    <label>Provinsi *</label>
+                    <select id="patientProvince" onchange="updateCityDropdown()" required>
+                            <option value="">Pilih Provinsi...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                    <label>Kabupaten/Kota *</label>
+                    <select id="patientCity" onchange="updateSubdistrictDropdown()" required>
+                            <option value="">Pilih Kabupaten/Kota...</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                    <label>Kecamatan *</label>
+                    <select id="patientSubdistrict" onchange="updateVillageDropdown()" required>
+                            <option value="">Pilih Kecamatan...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                    <label>Kelurahan *</label>
+                    <select id="patientVillage" required>
+                            <option value="">Pilih Kelurahan...</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row three-cols">
+                    <div class="form-group">
+                    <label>RT *</label>
+                    <input type="text" id="patientRT" required>
+                    </div>
+                    <div class="form-group">
+                    <label>RW *</label>
+                    <input type="text" id="patientRW" required>
+                    </div>
+                    <div class="form-group">
+                    <label>Kode Pos</label>
+                    <input type="text" id="patientPostalCode">
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 30px;">
+                    <div>
+                        <button type="button" onclick="closePatientModal()" style="padding: 10px 20px; background: #666; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Kembali</button>
+                        <button type="button" onclick="resetPatientForm()" style="padding: 10px 20px; background: #ff9800; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; margin-left: 10px;">Reset</button>
+                    </div>
+                    <button type="submit" style="padding: 10px 20px; background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Data Modal -->
+    <div id="viewModal" class="view-modal">
+        <div class="view-modal-content">
+            <div class="view-modal-header">
+                <h2 id="viewModalTitle">Detail Data</h2>
+                <button class="view-close-btn" onclick="closeViewModal()">Tutup</button>
+            </div>
+            <div class="view-modal-body" id="viewModalBody">
+                <!-- Content will be dynamically inserted here -->
+            </div>
+            <div class="view-modal-footer">
+                <button class="view-close-btn" onclick="closeViewModal()">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content" style="max-width: 400px; text-align: center;">
+            <div class="modal-header">
+                <h2>Konfirmasi Hapus</h2>
+            </div>
+            <div style="padding: 20px;">
+                <div style="font-size: 48px; color: #f44336; margin-bottom: 20px;">⚠️</div>
+                <p id="deleteMessage" style="margin-bottom: 30px; font-size: 16px; color: #333;"></p>
+                <div style="display: flex; justify-content: center; gap: 15px;">
+                    <button type="button" onclick="cancelDelete()" style="padding: 10px 25px; background: #666; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Batal</button>
+                    <button type="button" onclick="confirmDelete()" style="padding: 10px 25px; background: #f44336; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Hapus</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Data Storage
+        let users = [];
+        let currentUser = null;
+        let mappings = [];
+        let patients = [];
+        let currentDataType = '';
+        let editingPatientIndex = -1;
+        let editingMappingIndex = -1;
+        let selectedItems = {
+            chiefComplaint: [],
+            medicalHistory: [],
+            mainDiagnosis: [],
+            secondaryDiagnosis: [],
+            procedure: [],
+            medication: []
+        };
+
+        // Delete confirmation variables
+        let deleteCallback = null;
+        let deleteItemName = '';
+
+
+        // Valid credentials
+        const validUsers = [
+            {username: 'petugas', password: '123'},
+            {username: 'hani', password: '21'}
+        ];
+
+        // SNOMED-CT Databases
+        let diagnosisData = [
+            {code: '85189001', display: 'Acute appendicitis (disorder)'},
+            {code: '428251008', display: 'History of appendectomy (situation)'},
+            {code: '92385005', display: 'Benign neoplasm of small intestine (disorder)'},
+            {code: '372087000', display: 'Primary malignant neoplasm (disorder)'},
+            {code: '44054006', display: 'Diabetes mellitus type 2 (disorder)'},
+            {code: '58214004', display: 'Schizophrenia (disorder)'},
+            {code: '238575004', display: 'Allergic contact dermatitis (disorder)'},
+            {code: '237445009', display: 'Tuberculosis of breast (disorder)'},
+            {code: '17653001', display: 'Tuberculosis of bones and/or joints (disorder)'},
+            {code: '203265004', display: 'Tuberculosis of lumbar spine (disorder)'},
+            {code: '1240414004', display: 'Malignant neoplasm (morphologic abnormality)'},
+            {code: '308273005', display: 'Follow-up status (finding)'},
+            {code: '95005005', display: 'Neoplasm of uncertain behavior of placenta (disorder)'},
+            {code: '363351006', display: 'Malignant neoplasm of rectum (disorder)'},
+            {code: '254626006', display: 'Adenocarcinoma of lung (disorder)'},
+            {code: '1366512001', display: 'Effusion of right pleural cavity (disorder)'},
+            {code: '414545008', display: 'Ischemic heart disease (disorder)'},
+            {code: '38341003', display: 'Hypertensive disorder (disorder)'},
+            {code: '73211009', display: 'Diabetes mellitus (disorder)'},
+            {code: '195967001', display: 'Asthma (disorder)'},
+            {code: '13645005', display: 'Chronic obstructive pulmonary disease (disorder)'},
+            {code: '233604007', display: 'Pneumonia (disorder)'},
+            {code: '85828009', display: 'Autoimmune disease (disorder)'},
+            {code: '363406005', display: 'Malignant tumor (disorder)'},
+            {code: '39848009', display: 'Wheezing (finding)'},
+            {code: '49727002', display: 'Cough (finding)'},
+            {code: '386661006', display: 'Fever (finding)'},
+            {code: '25064002', display: 'Headache (finding)'},
+            {code: '62315008', display: 'Diarrhea (finding)'},
+            {code: '422587007', display: 'Nausea (finding)'},
+            {code: '422400008', display: 'Vomiting (finding)'},
+            {code: '271807003', display: 'Rash (finding)'},
+            {code: '44695005', display: 'Paralysis (finding)'},
+            {code: '267036007', display: 'Dyspnea (finding)'},
+            {code: '29857009', display: 'Chest pain (finding)'},
+            {code: '21522001', display: 'Abdominal pain (finding)'},
+            {code: '22253000', display: 'Pain (finding)'},
+            {code: '271594007', display: 'Syncope (finding)'},
+            {code: '422868009', display: 'Pruritus (finding)'},
+            {code: '84229001', display: 'Fatigue (finding)'},
+            {code: '79890006', display: 'Loss of appetite (finding)'},
+            {code: '448765001', display: 'Unintentional weight loss (finding)'},
+            {code: '161891005', display: 'Backache (finding)'},
+            {code: '271681002', display: 'Stomach ache (finding)'},
+            {code: '404640003', display: 'Dizziness (finding)'},
+            {code: '419045004', display: 'Loss of consciousness (finding)'},
+            {code: '426976009', display: 'Dysphagia (finding)'},
+            {code: '65124004', display: 'Swelling (finding)'},
+            {code: '23924001', display: 'Tight chest (finding)'},
+            {code: '162076009', display: 'Excessive upper gastrointestinal gas (finding)'},
+            {code: '139394000', display: 'Bleeding tendency (finding)'},
+            {code: '67782005', display: 'Acute respiratory distress syndrome (disorder)'},
+            {code: '195662009', display: 'Acute myocardial infarction (disorder)'},
+            {code: '230690007', display: 'Cerebrovascular accident (disorder)'},
+            {code: '44054006', display: 'Type 2 diabetes mellitus (disorder)'},
+            {code: '46635009', display: 'Type 1 diabetes mellitus (disorder)'},
+            {code: '399211009', display: 'History of myocardial infarction (situation)'},
+            {code: '275538002', display: 'History of anemia (situation)'},
+            {code: '413838009', display: 'Chronic kidney disease (disorder)'},
+            {code: '235856003', display: 'Liver disease (disorder)'},
+            {code: '40733004', display: 'Infectious disease (disorder)'},
+            {code: '87433001', display: 'Pulmonary emphysema (disorder)'},
+            {code: '41652007', display: 'Influenza (disorder)'},
+            {code: '840539006', display: 'Disease caused by 2019 novel coronavirus (disorder)'},
+            {code: '56265001', display: 'Heart disease (disorder)'},
+            {code: '40930008', display: 'Hypothyroidism (disorder)'},
+            {code: '34486009', display: 'Hyperthyroidism (disorder)'},
+            {code: '267038008', display: 'Edema (finding)'},
+            {code: '161152002', display: 'Normal pregnancy (finding)'},
+            {code: '72892002', display: 'Normal delivery (finding)'},
+            {code: '237238006', display: 'Pregnancy on examination (finding)'},
+            {code: '276509004', display: 'Placenta previa (disorder)'},
+            {code: '198609003', display: 'Complication of pregnancy (disorder)'},
+            {code: '289530006', display: 'Bleeding from vagina (finding)'},
+            {code: '11687002', display: 'Gestational diabetes mellitus (disorder)'},
+            {code: '59621000', display: 'Essential hypertension (disorder)'},
+            {code: '15938005', display: 'Prostatic hypertrophy (disorder)'},
+            {code: '271737000', display: 'Anemia (disorder)'},
+            {code: '111293003', display: 'Venous thrombosis (disorder)'},
+            {code: '233985008', display: 'Acute appendicitis (disorder)'},
+            {code: '235595009', display: 'Gastroesophageal reflux disease (disorder)'},
+            {code: '68496003', display: 'Polyp of colon (disorder)'},
+            {code: '396275006', display: 'Osteoarthritis (disorder)'},
+            {code: '69896004', display: 'Rheumatoid arthritis (disorder)'},
+            {code: '80394007', display: 'Hyperglycemia (disorder)'},
+            {code: '302866003', display: 'Hypoglycemia (disorder)'},
+            {code: '197480006', display: 'Anxiety disorder (disorder)'},
+            {code: '35489007', display: 'Depressive disorder (disorder)'},
+            {code: '91175000', display: 'Seizure (finding)'},
+            {code: '230456007', display: "Alzheimer's disease (disorder)"},
+            {code: '49049000', display: "Parkinson's disease (disorder)"},
+            {code: '84757009', display: 'Epilepsy (disorder)'},
+            {code: '126906006', display: 'Neoplasm of prostate (disorder)'},
+            {code: '254837009', display: 'Breast cancer (disorder)'},
+            {code: '363418001', display: 'Malignant tumor of colon (disorder)'},
+            {code: '93761005', display: 'Primary malignant neoplasm of lung (disorder)'},
+            {code: '363349007', display: 'Malignant tumor of stomach (disorder)'},
+            {code: '170969009', display: 'Prognosis bad (finding)'},
+            {code: '20572008', display: 'Prognosis good (finding)'},
+            {code: '58158008', display: 'Stable (qualifier value)'},
+            {code: '224526002', display: 'Women (person)'},
+            {code: '248153007', display: 'Male (finding)'},
+            {code: '248152002', display: 'Female (finding)'},
+            {code: '27033000', display: 'Lower abdomen structure (body structure)'},
+            {code: '43020009', display: 'Upper abdomen structure (body structure)'},
+            {code: '816092008', display: 'Shortness of breath (finding)'},
+            {code: '3424008', display: 'Tachycardia (finding)'},
+            {code: '48867003', display: 'Bradycardia (finding)'},
+            {code: '271649006', display: 'Irregular heart beat (finding)'},
+            {code: '426396005', display: 'Cardiac arrest (disorder)'},
+            {code: '419511003', display: 'Propensity to adverse reactions to drug (disorder)'},
+            {code: '735029006', display: 'Injury of abdomen (disorder)'},
+            {code: '127295002', display: 'Traumatic injury (disorder)'},
+            {code: '125605004', display: 'Fracture of bone (disorder)'},
+            {code: '283545005', display: 'Fracture subluxation of cervical spine (disorder)'},
+            {code: '72042002', display: 'Incision of abdomen (procedure)'},
+            {code: '81723002', display: 'Benign neoplasm (disorder)'},
+            {code: '55822004', display: 'Hyperlipidemia (disorder)'},
+            {code: '64572001', display: 'Disease (disorder)'},
+            {code: '102263004', display: 'Allergic reaction (disorder)'},
+            {code: '609328004', display: 'Allergic disposition (finding)'},
+            {code: '419076005', display: 'Allergic reaction (disorder)'},
+            {code: '91930004', display: 'Allergy to eggs (finding)'},
+            {code: '300916003', display: 'Latex allergy (disorder)'},
+            {code: '424213003', display: 'Allergy to bee venom (finding)'},
+            {code: '232347008', display: 'Chronic diarrhea (finding)'},
+            {code: '236071009', display: 'Chronic kidney disease stage 3 (disorder)'},
+            {code: '431856006', display: 'Chronic kidney disease stage 4 (disorder)'},
+            {code: '433146000', display: 'Chronic kidney disease stage 5 (disorder)'},
+            {code: '709044004', display: 'Chronic kidney disease (disorder)'},
+            {code: '77176002', display: 'Smoker (finding)'}
+        ];
+
+        let proceduresData = [
+            
+            {code: '261519002', display: 'Monitoring procedure (regime/therapy)'},
+            {code: '225334002', display: 'Cardiovascular procedure (procedure)'},
+            {code: '19923001', display: 'Catheterization of vein (procedure)'},
+            {code: '225365004', display: 'Insertion of intravenous line (procedure)'},
+            {code: '274031004', display: 'Skin care (procedure)'},
+            {code: '787024001', display: 'Fluid resuscitation (procedure)'},
+            {code: '713153009', display: 'Support (regime/therapy)'},
+            {code: '385949008', display: 'Administration of antibiotic (procedure)'},
+            {code: '432102000', display: 'Administration of substance (procedure)'},
+            {code: '18629005', display: 'Administration of medication (procedure)'},
+            {code: '76168009', display: 'Blood transfusion (procedure)'},
+            {code: '86481000', display: 'Major surgery (procedure)'},
+            {code: '174048008', display: 'Minor surgery (procedure)'},
+            {code: '387713003', display: 'Operative surgical procedure (procedure)'},
+            {code: '304561000', display: 'Postoperative care (regime/therapy)'},
+            {code: '133906008', display: 'Preoperative care (regime/therapy)'},
+            {code: '39337004', display: 'Electrocardiogram analysis (procedure)'},
+            {code: '164847006', display: 'X-ray of chest (procedure)'},
+            {code: '45036003', display: 'Ultrasonography of abdomen (procedure)'},
+            {code: '446521004', display: 'Consultation (procedure)'},
+            {code: '11429006', display: 'Consultation (procedure)'},
+            {code: '183807002', display: 'Referral to hospital (procedure)'},
+            {code: '306206005', display: 'Referral to specialist (procedure)'},
+            {code: '243826008', display: 'Antenatal care (regime/therapy)'},
+            {code: '2876009', display: 'Hospital admission (procedure)'},
+            {code: '58000006', display: 'Patient discharge (procedure)'},
+            {code: '225365004', display: 'Insertion of intravascular device (procedure)'},
+            {code: '225358003', display: 'Wound care (procedure)'},
+            {code: '416608005', display: 'Drug therapy (procedure)'},
+            {code: '392023007', display: 'Excision of lesion of breast (procedure)'},
+            {code: '288182009', display: 'Extracorporeal kidney (procedure)'},
+            {code: '387381009', display: 'Methotrexate (substance)'}
+        ];
+
+        let medicationsData = [
+            {code: '3732001', display: 'Asam Mefenamat (Mefenamic acid)'},
+            {code: '323973007', display: 'Cefixime 200 mg tablet'},
+            {code: '784645002', display: 'Larutan Injeksi Air'},
+            {code: '372584003', display: 'Dexamethasone'},
+            {code: '387423006', display: 'Propofol'},
+            {code: '372670001', display: 'Ceftriaxone'},
+            {code: '372756006', display: 'Warfarin'},
+            {code: '387517004', display: 'Paracetamol'},
+            {code: '387207008', display: 'Ibuprofen'},
+            {code: '429707008', display: 'Fentanyl'},
+            {code: '387270009', display: 'Ondansetron'},
+            {code: '372509004', display: 'Metoclopramide'},
+            {code: '387068006', display: 'Furosemide'},
+            {code: '387039007', display: 'Spironolactone'},
+            {code: '372794001', display: 'Digoxin'},
+            {code: '372826007', display: 'Bisoprolol'},
+            {code: '386864001', display: 'Carvedilol'},
+            {code: '372745008', display: 'Diltiazem'},
+            {code: '386947009', display: 'Verapamil'},
+            {code: '372478003', display: 'Cefuroxime'},
+            {code: '387168006', display: 'Magnesium Sulfat'},
+            {code: '372755005', display: 'Ferrous Sulfat'},
+            {code: '259659006', display: 'Asam Folat'},
+            {code: '259659009', display: 'Vitamin B12'},
+            {code: '259659001', display: 'Vitamin D'},
+            {code: '259659005', display: 'Vitamin C'},
+            {code: '387207008', display: 'Naproxen'},
+            {code: '387207008', display: 'Ketorolac'},
+            {code: '386858008', display: 'Tramadol'},
+            {code: '387494007', display: 'Codeine'},
+            {code: '372567009', display: 'Amoxicillin'},
+            {code: '116601002', display: 'Prednisolone'},
+            {code: '387473009', display: 'Desoximetasone'},
+            {code: '321574000', display: 'Clozapine 100 mg tablet'},
+            {code: '321573006', display: 'Clozapine 25 mg tablet'},
+            {code: '377145005', display: 'Lorazepam 2 mg tablet'},
+            {code: '321590000', display: 'Risperidone 2 mg tablet'},
+            {code: '372523007', display: 'Cetirizine'},
+            {code: '387120000', display: 'Trihexyphenidyl'},
+            {code: '776251005', display: 'Hydrocortisone'},
+            {code: '319861004', display: 'Asam Traneksamat 500 mg tablet'},
+            {code: '782059006', display: 'Fitomenadione 2 mg/ml injeksi'},
+            {code: '782087002', display: 'Ranitidine 25 mg/ml injeksi'},
+            {code: '317315001', display: 'Ranitidine Bismuth Citrate 400 mg tablet'},
+            {code: '782124009', display: 'Asam Traneksamat 100 mg/ml injeksi'},
+            {code: '781998001', display: 'Midazolam 5 mg/ml injeksi'},
+            {code: '387390002', display: 'Natrium Klorida'},
+            {code: '322236009', display: 'Paracetamol 500 mg tablet'},
+            {code: '323013002', display: 'Gabapentin 100 mg kapsul'},
+            {code: '1177114002', display: 'Mecobalamin 1.5 mg tablet'},
+            {code: '766146009', display: 'Omeprazole 40 mg injeksi'},
+            {code: '1237158007', display: 'Paracetamol 10 mg/ml infus'},
+            {code: '22165008', display: 'Metamizole Sodium'},
+            {code: '317291008', display: 'Omeprazole 20 mg kapsul'},
+            {code: '376721009', display: 'Sucralfate suspensi'},
+            {code: '259512006', display: 'Mecobalamin'},
+            {code: '387137007', display: 'Omeprazole'},
+            {code: '82622003', display: 'Retinol'},
+            {code: '134622004', display: 'Capecitabine 500 mg tablet'},
+            {code: '386906001', display: 'Capecitabine'},
+            {code: '323014008', display: 'Gabapentin 300 mg kapsul'},
+            {code: '441824002', display: 'Asam Folat 1 mg tablet'},
+            {code: '317972000', display: 'Furosemide 40 mg tablet'},
+            {code: '317249006', display: 'Ranitidine 150 mg tablet'},
+            {code: '387440002', display: 'Acetylcysteine'}
+        ];
+
+        let findingsData = [
+            {code: '386661006', display: 'Fever (finding)'},
+            {code: '44310001', display: 'Surgical wound (finding)'},
+            {code: '54586004', display: 'Lower abdominal pain (finding)'},
+            {code: '162221009', display: 'Restlessness (finding)'},
+            {code: '16837031000119106', display: 'Lump of subareolar area of right breast (finding)'},
+            {code: '161891005', display: 'Backache (finding)'},
+            {code: '49218002', display: 'Pain of hip region (finding)'},
+            {code: '786837007', display: 'Pain by sensation quality (finding)'},
+            {code: '82991003', display: 'Generalized aches and pains (finding)'},
+            {code: '49727002', display: 'Cough (finding)'},
+            {code: '267036007', display: 'Dyspnea (finding)'},
+            {code: '29857009', display: 'Chest pain (finding)'},
+            {code: '21522001', display: 'Abdominal pain (finding)'},
+            {code: '25064002', display: 'Headache (finding)'},
+            {code: '404640003', display: 'Dizziness (finding)'},
+            {code: '422587007', display: 'Nausea (finding)'},
+            {code: '422400008', display: 'Vomiting (finding)'},
+            {code: '62315008', display: 'Diarrhea (finding)'},
+            {code: '14760008', display: 'Constipation (finding)'},
+            {code: '84229001', display: 'Fatigue (finding)'},
+            {code: '22253000', display: 'Pain (finding)'},
+            {code: '65124004', display: 'Swelling (finding)'},
+            {code: '271807003', display: 'Rash (finding)'},
+            {code: '422868009', display: 'Pruritus (finding)'},
+            {code: '267038008', display: 'Edema (finding)'},
+            {code: '39848009', display: 'Wheezing (finding)'},
+            {code: '289530006', display: 'Bleeding from vagina (finding)'},
+            {code: '3006004', display: 'Disturbance of consciousness (finding)'},
+            {code: '419045004', display: 'Loss of consciousness (finding)'},
+            {code: '161891005', display: 'Backache (finding)'},
+            {code: '79890006', display: 'Loss of appetite (finding)'},
+            {code: '448765001', display: 'Unintentional weight loss (finding)'},
+            {code: '426976009', display: 'Dysphagia (finding)'},
+            {code: '3424008', display: 'Tachycardia (finding)'},
+            {code: '48867003', display: 'Bradycardia (finding)'},
+            {code: '271649006', display: 'Irregular heart beat (finding)'},
+            {code: '44695005', display: 'Paralysis (finding)'},
+            {code: '271594007', display: 'Syncope (finding)'},
+            {code: '271681002', display: 'Stomach ache (finding)'},
+            {code: '23924001', display: 'Tight chest (finding)'},
+            {code: '162076009', display: 'Excessive upper gastrointestinal gas (finding)'},
+            {code: '139394000', display: 'Bleeding tendency (finding)'},
+            {code: '271757001', display: 'Tiredness symptom (finding)'},
+            {code: '161873000', display: 'History of hypertension (situation)'},
+            {code: '275538002', display: 'History of anemia (situation)'},
+            {code: '399211009', display: 'History of myocardial infarction (situation)'},
+            {code: '312850006', display: 'History of disorder (situation)'},
+            {code: '161665007', display: 'History of being a smoker (situation)'},
+            {code: '288252008', display: 'Unable to lie flat (finding)'},
+            {code: '161152002', display: 'Normal pregnancy (finding)'},
+            {code: '72892002', display: 'Normal delivery (finding)'},
+            {code: '237238006', display: 'Pregnancy on examination (finding)'},
+            {code: '8517006', display: 'Ex-smoker (finding)'},
+            {code: '77176002', display: 'Smoker (finding)'},
+            {code: '58158008', display: 'Stable (qualifier value)'},
+            {code: '15188001', display: 'Hearing loss (finding)'},
+            {code: '246636008', display: 'Haematological finding (finding)'},
+            {code: '302866003', display: 'Hypoglycemia (finding)'},
+            {code: '80394007', display: 'Hyperglycemia (finding)'},
+            {code: '102616008', display: 'Painful breathing (finding)'},
+            {code: '247355005', display: 'Hoarse voice (finding)'},
+            {code: '13791008', display: 'Asphyxia (finding)'},
+            {code: '131148009', display: 'Bleeding (finding)'},
+            {code: '162076009', display: 'Excessive upper gastrointestinal gas (finding)'},
+            {code: '165244007', display: 'Dysuria (finding)'},
+            {code: '139394000', display: 'Bleeding (finding)'},
+            {code: '299972009', display: 'Sore throat (finding)'},
+            {code: '21522001', display: 'Abdominal pain (finding)'},
+            {code: '27033000', display: 'Lower abdomen structure (body structure)'},
+            {code: '43020009', display: 'Upper abdomen structure (body structure)'},
+            {code: '68962001', display: 'Muscle pain (finding)'},
+            {code: '57676002', display: 'Joint pain (finding)'},
+            {code: '426976009', display: 'Difficulty swallowing (finding)'},
+            {code: '43724002', display: 'Chill (finding)'},
+            {code: '248152002', display: 'Female patient (finding)'},
+            {code: '248153007', display: 'Male patient (finding)'},
+            {code: '224526002', display: 'Women (person)'},
+            {code: '248153007', display: 'Male (finding)'},
+            {code: '248152002', display: 'Female (finding)'},
+            {code: '32485007', display: 'Hospital admission (finding)'},
+            {code: '170969009', display: 'Prognosis bad (finding)'},
+            {code: '20572008', display: 'Prognosis good (finding)'},
+            {code: '44310001', display: 'Surgical wound'},
+            {code: '54586004', display: 'Lower abdominal pain (finding)'},
+            {code: '16837031000119106', display: 'Lump of subareolar area of right breast (finding)'},
+            {code: '49218002', display: 'Pain of hip region (finding)'},
+            {code: '786837007', display: 'Pain by sensation quality (finding)'},
+            {code: '82991003', display: 'Generalized aches and pains (finding)'},
+];
+
+        // Patient Registration Data
+        let poliData = [
+            'Umum',
+            'Penyakit Dalam',
+            'Anak',
+            'Kandungan',
+            'Mata',
+            'Gigi',
+            'Kulit',
+            'Jantung',
+            'Paru',
+            'Saraf',
+            'Bedah',
+            'Urologi',
+            'THT',
+            'Psikiatri',
+            'Rehabilitasi Medik',
+            'Gizi'
+        ];
+
+        let paymentMethods = [
+            'umum/mandiri',
+            'BPJS',
+            'asuransi',
+            'perusahaan'
+        ];
+
+        // Patient Registration Dropdown Data
+        let ethnicityData = [
+            'Jawa', 'Sunda', 'Batak', 'Minangkabau', 'Bugis', 'Madura', 'Betawi', 'Banten',
+            'Aceh', 'Bali', 'Dayak', 'Sasak', 'Makassar', 'Tionghoa', 'Arab', 'India',
+            'Ambon', 'Timor', 'Papua', 'Nias', 'Mentawai', 'Enggano', 'Baduy', 'Samin',
+            'Lainnya'
+        ];
+
+        let educationData = [
+            'Tidak Sekolah', 'SD', 'SMP', 'SMA', 'SMK', 'D1', 'D2', 'D3', 'D4', 'S1',
+            'S2', 'S3', 'Profesi', 'Spesialis', 'Subspesialis'
+        ];
+
+        let occupationData = [
+            'Tidak Bekerja', 'Pelajar/Mahasiswa', 'Ibu Rumah Tangga', 'Pegawai Negeri Sipil',
+            'Pegawai Swasta', 'Wiraswasta', 'Petani', 'Nelayan', 'Buruh', 'Pedagang',
+            'Dokter', 'Perawat', 'Guru', 'Polisi', 'Tentara', 'Sopir', 'Mekanik',
+            'Programmer', 'Akuntan', 'Pengacara', 'Arsitek', 'Seniman', 'Jurnalis',
+            'Lainnya'
+        ];
+
+
+
+        let provinceData = [
+            'DKI Jakarta', 'Jawa Barat', 'Jawa Tengah', 'Jawa Timur',
+            'Banten'
+        ];
+
+        let provinceCities = {
+            'DKI Jakarta': ['Jakarta Pusat', 'Jakarta Utara', 'Jakarta Barat', 'Jakarta Selatan', 'Jakarta Timur', 'Kepulauan Seribu'],
+            'Jawa Barat': ['Bandung', 'Bekasi', 'Bogor', 'Cirebon', 'Depok', 'Sukabumi', 'Tasikmalaya', 'Cimahi', 'Banjar', 'Sumedang', 'Garut', 'Indramayu', 'Subang', 'Purwakarta', 'Karawang', 'Cianjur', 'Kuningan', 'Majalengka', 'Pangandaran'],
+            'Jawa Tengah': ['Semarang', 'Surakarta', 'Salatiga', 'Magelang', 'Pekalongan', 'Tegal', 'Brebes', 'Batang', 'Kendal', 'Temanggung', 'Wonogiri', 'Purworejo', 'Kebumen', 'Banjarnegara', 'Purbalingga', 'Wonosobo', 'Boyolali', 'Klaten', 'Sukoharjo', 'Karanganyar', 'Sragen', 'Blora', 'Rembang', 'Pati', 'Kudus', 'Jepara', 'Demak', 'Grobogan', 'Sleman'],
+            'Jawa Timur': ['Surabaya', 'Malang', 'Kediri', 'Blitar', 'Madiun', 'Mojokerto', 'Pasuruan', 'Probolinggo', 'Lumajang', 'Jember', 'Batu', 'Bangkalan', 'Sampang', 'Pamekasan', 'Sumenep', 'Sidoarjo', 'Lamongan', 'Tuban', 'Bojonegoro', 'Ngawi', 'Magetan', 'Nganjuk', 'Tulungagung', 'Trenggalek', 'Pacitan', 'Ponorogo'],
+            'Banten': ['Serang', 'Tangerang', 'Cilegon', 'Tangerang Selatan', 'Pandeglang', 'Lebak'],
+        };
+
+        let districtData = [
+            'Jakarta Pusat', 'Jakarta Utara', 'Jakarta Barat', 'Jakarta Selatan', 'Jakarta Timur',
+            'Bandung', 'Surabaya', 'Medan', 'Semarang', 'Yogyakarta', 'Malang', 'Bekasi',
+            'Tangerang', 'Depok', 'Bogor', 'Cirebon', 'Sukabumi', 'Tasikmalaya', 'Cimahi',
+            'Banjar', 'Sumedang', 'Garut', 'Indramayu', 'Subang', 'Purwakarta', 'Karawang',
+            'Bekasi', 'Bandung Barat', 'Pangandaran'
+        ];
+
+        let subdistrictData = [
+            'Menteng', 'Tanah Abang', 'Johar Baru', 'Gambir', 'Sawah Besar', 'Kemayoran',
+            'Senen', 'Cempaka Putih', 'Rawasari', 'Cilincing', 'Koja', 'Tanjung Priok',
+            'Pademangan', 'Penjaringan', 'Cengkareng', 'Grogol Petamburan', 'Taman Sari',
+            'Tambora', 'Kebon Jeruk', 'Palmerah', 'Kembangan', 'Cilandak', 'Jagakarsa',
+            'Pasar Minggu', 'Kebayoran Lama', 'Kebayoran Baru', 'Mampang Prapatan', 'Pancoran',
+            'Tebet', 'Setiabudi', 'Menteng', 'Senen', 'Johar Baru', 'Cempaka Putih', 'Gambir'
+        ];
+
+        let villageData = [
+            'Gondangdia', 'Kebon Kacang', 'Petojo Utara', 'Petojo Selatan', 'Bendungan Hilir',
+            'Karet Tengsin', 'Karet', 'Setiabudi', 'Kuningan', 'Mampang Prapatan', 'Tegal Parang',
+            'Cikini', 'Gondangdia', 'Menteng', 'Pegangsaan', 'Cikini', 'Gunung Sahari Utara',
+            'Pasar Baru', 'Karang Anyar', 'Kartini', 'Gunung Sahari Selatan', 'Mangga Dua Selatan',
+            'Ancol', 'Pademangan', 'Penjaringan', 'Pluit', 'Tanjung Priok', 'Sunter Agung',
+            'Sunter Jaya', 'Kali Deres'
+];
+
+let cityDistricts = {
+    // Jawa Barat
+    'Bandung': ['Andir', 'Antapani', 'Arcamanik', 'Astanaanyar', 'Babakan Ciparay', 'Bandung Kidul', 'Bandung Kulon', 'Bandung Wetan', 'Batununggal', 'Bojongloa Kaler', 'Bojongloa Kidul', 'Buahbatu', 'Cibeunying Kaler', 'Cibeunying Kidul', 'Cibiru', 'Cicendo', 'Cidadap', 'Cinambo', 'Coblong', 'Gedebage', 'Kiaracondong', 'Lengkong', 'Mandalajati', 'Panyileukan', 'Rancasari', 'Regol', 'Sukajadi', 'Sukasari', 'Sumur Bandung', 'Ujungberung'],
+    'Garut': ['Bayongbong', 'Blubur Limbangan', 'Bungbulang', 'Caringin', 'Cibalong', 'Cibatu', 'Cibiuk', 'Cigedug', 'Cihurip', 'Cikajang', 'Cikelet', 'Cilawu', 'Cisewu', 'Cisompet', 'Cisurupan', 'Garut Kota', 'Kadungora', 'Karangpawitan', 'Karangtengah', 'Kersamanah', 'Leles', 'Leuwigoong', 'Malangbong', 'Mekarmukti', 'Pakenjeng', 'Pameungpeuk', 'Pamulihan', 'Pangatikan', 'Pasirwangi', 'Peundeuy', 'Samarang', 'Selaawi', 'Singajaya', 'Sucinaraja', 'Tarogong Kaler', 'Tarogong Kidul', 'Wanaraja'],
+    'Bekasi': ['Babelan', 'Bojongmangu', 'Cibarusah', 'Cibitung', 'Cikarang', 'Karangbahagia', 'Kedungwaringin', 'Muara Gembong', 'Pebayuran', 'Serang Baru', 'Setu', 'Sukakarya', 'Sukawangi', 'Tambelang', 'Tambun Selatan', 'Tambun Utara', 'Taruma Jaya'],
+    'Bogor': ['Babakan Madang', 'Bojonggede', 'Caringin', 'Cariu', 'Ciampea', 'Cibungbulang', 'Cigombong', 'Cigudeg', 'Cijeruk', 'Cileungsi', 'Ciomas', 'Cisarua', 'Ciseeng', 'Citeureup', 'Dramaga', 'Gunung Putri', 'Gunung Sindur', 'Jasinga', 'Jonggol', 'Kemang', 'Klapa Nunggal', 'Leuwiliang', 'Leuwisadeng', 'Megamendung', 'Nanggung', 'Pamijahan', 'Parung', 'Parungpanjang', 'Ranca Bungur', 'Rumpin', 'Sukajaya', 'Sukamakmur', 'Sukaraja', 'Tajurhalang', 'Tamansari', 'Tanjungsari', 'Tenjo', 'Tenjolaya'],
+    'Cirebon': ['Arjawinangun', 'Astanajapura', 'Babakan', 'Beber', 'Ciledug', 'Ciwaringin', 'Depok', 'Dukupuntang', 'Gegesik', 'Gempol', 'Greged', 'Gunungjati', 'Jamblang', 'Kaliwedi', 'Kapetakan', 'Karangsembung', 'Karangwareng', 'Kedawung', 'Klangenan', 'Lemahabang', 'Losari', 'Mundu', 'Pabedilan', 'Pabuaran', 'Palimanan', 'Pangenan', 'Panguragan', 'Pasaleman', 'Plered', 'Plumbon', 'Sedong', 'Suranenggala', 'Susukan', 'Tengahtani', 'Tengah Tani', 'Waled', 'Weru'],
+    'Depok': ['Beji', 'Bojongsari', 'Cilodong', 'Cimanggis', 'Cinere', 'Cipayung', 'Limo', 'Pancoran Mas', 'Sawangan', 'Sukmajaya', 'Tapos'],
+    'Sukabumi': ['Bantargadung', 'Bojonggenteng', 'Caringin', 'Cibadak', 'Cibitung', 'Cicantayan', 'Cicurug', 'Cidadap', 'Ciemas', 'Ciracap', 'Cireunghas', 'Cisaat', 'Cisolok', 'Curugkembar', 'Geger Bitung', 'Gunungguruh', 'Jampangkulon', 'Jampangtengah', 'Kabandungan', 'Kadudampit', 'Kalapanunggal', 'Kali Bunder', 'Kebonpedes', 'Lengkong', 'Nagrak', 'Nyalindung', 'Pabuaran', 'Palabuhanratu', 'Parakansalak', 'Parungkuda', 'Pelabuhan Ratu', 'Purabaya', 'Sagaranten', 'Simpenan', 'Surade', 'Tegal Buleud', 'Waluran', 'Warungkiara', 'Werasari'],
+    'Tasikmalaya': ['Bantarkalong', 'Bojongasih', 'Bojonggambir', 'Ciawi', 'Cibalong', 'Cigalontang', 'Cikalong', 'Cikatomas', 'Cineam', 'Cipatujah', 'Cisayong', 'Culamega', 'Gunungtanjung', 'Jamanis', 'Jatiwaras', 'Kadipaten', 'Karangjaya', 'Karangnunggal', 'Leuwisari', 'Mangkubumi', 'Manonjaya', 'Padakembang', 'Pagerageung', 'Pancatengah', 'Parungponteng', 'Puspahiang', 'Rajapolah', 'Salawu', 'Salopa', 'Sariwangi', 'Singaparna', 'Sodonghilir', 'Sukahening', 'Sukaraja', 'Sukarame', 'Sukaratu', 'Sukaresik', 'Tanjungjaya', 'Taraju', 'Wanareja'],
+    'Cimahi': ['Cimahi Selatan', 'Cimahi Tengah', 'Cimahi Utara'],
+    'Banjar': ['Banjar', 'Langensari', 'Pataruman'],
+    'Sumedang': ['Buahdua', 'Cibugel', 'Cimalaka', 'Cimanggung', 'Cisarua', 'Conggeang', 'Darmaraja', 'Ganeas', 'Jatigede', 'Jatinangor', 'Jatinunggal', 'Pamulihan', 'Paseh', 'Rancakalong', 'Situraja', 'Sukasari', 'Sumedang Selatan', 'Sumedang Utara', 'Surian', 'Tanjungkerta', 'Tanjungmedar', 'Tomo', 'Ujungjaya', 'Wado'],
+    'Indramayu': ['Anjatan', 'Arahan', 'Balongan', 'Bangodua', 'Bongas', 'Cantigi', 'Cikedung', 'Gabuswetan', 'Gantar', 'Haurgeulis', 'Indramayu', 'Jatibarang', 'Juntinyuat', 'Kandanghaur', 'Karangampel', 'Karangasem', 'Kedokan Bunder', 'Kertasemaya', 'Krangkeng', 'Kroya', 'Lelea', 'Lohbener', 'Losarang', 'Pasekan', 'Patrol', 'Sindang', 'Sliyeg', 'Sukagumiwang', 'Sukra', 'Trisi', 'Tukdana', 'Widasari'],
+    'Subang': ['Binong', 'Blanakan', 'Ciasem', 'Cibogo', 'Cijambe', 'Cikembar', 'Cililin', 'Cipeundeuy', 'Cipunagara', 'Compreng', 'Dawuan', 'Jalan Cagak', 'Kalijati', 'Kasomalang', 'Legonkulon', 'Pabuaran', 'Pagaden', 'Pagaden Barat', 'Pamanukan', 'Pusakajaya', 'Pusakanagara', 'Sagalaherang', 'Serangpanjang', 'Subang', 'Sukasari', 'Tambakdahan', 'Tanjungsiang'],
+    'Purwakarta': ['Babakancikao', 'Bojong', 'Bungursari', 'Campaka', 'Cibatu', 'Darangdan', 'Jatiluhur', 'Kiarapedes', 'Maniis', 'Plered', 'Pondoksalam', 'Purwakarta', 'Sukasari', 'Sukatani', 'Tegalwaru', 'Wanayasa'],
+    'Karawang': ['Banyusari', 'Batujaya', 'Ciampel', 'Cibuaya', 'Cikampek', 'Cilamaya Kulon', 'Cilamaya Wetan', 'Cilebar', 'Cisarua', 'Cosmogam', 'Dawarblandong', 'Jatisari', 'Jayakerta', 'Karawang Barat', 'Karawang Timur', 'Klari', 'Kotabaru', 'Kutawaluya', 'Lemahabang', 'Majalaya', 'Mekarjaya', 'Pakisjaya', 'Pangkalan', 'Pedes', 'Purwasari', 'Rawamerta', 'Rengasdengklok', 'Talagasari', 'Tegalwaru', 'Telukjambe Barat', 'Telukjambe Timur', 'Tempuran', 'Tirtajaya', 'Tirtamulya'],
+    'Cianjur': ['Agrabinta', 'Bojongpicung', 'Campaka', 'Campakamulya', 'Cianjur', 'Cibeber', 'Cibinong', 'Cidaun', 'Cijati', 'Cikadu', 'Cikalongkulon', 'Cilaku', 'Cipanas', 'Ciranjang', 'Cugenang', 'Gekbrong', 'Haurwangi', 'Kadupandak', 'Karangtengah', 'Leles', 'Mande', 'Naringgul', 'Pacet', 'Pagelaran', 'Pasirkuda', 'Sindangbarang', 'Sindangjaya', 'Sukaluyu', 'Sukanagara', 'Sukaresmi', 'Takokak', 'Tanggeung', 'Warungkondang'],
+    'Kuningan': ['Ciawigebang', 'Cibeureum', 'Cibingbin', 'Cibugel', 'Cimahi', 'Ciniru', 'Cipicung', 'Ciwaru', 'Darma', 'Garawangi', 'Hantara', 'Jalaksana', 'Japara', 'Kadugede', 'Kalimanggis', 'Karangkancana', 'Kramatmulya', 'Kuningan', 'Lebakwangi', 'Luragung', 'Maleber', 'Mandirancan', 'Nusaherang', 'Pancalang', 'Pasawahan', 'Selajambe', 'Sindangagung', 'Subang'],
+    'Majalengka': ['Argapura', 'Banjaran', 'Bantarujeg', 'Cigasong', 'Cikijing', 'Cingambul', 'Dawuan', 'Jatiwangi', 'Jatisampurna', 'Kadipaten', 'Kasokandel', 'Lemahsugih', 'Leuwimunding', 'Ligung', 'Maja', 'Majalengka', 'Malausma', 'Palasah', 'Panyingkiran', 'Rajagaluh', 'Sindang', 'Sindangwangi', 'Sukahaji', 'Sumberjaya', 'Talaga'],
+    'Pangandaran': ['Cijulang', 'Cimerak', 'Cineam', 'Kalipucang', 'Langkaplancar', 'Mangunjaya', 'Padaherang', 'Pangandaran', 'Parigi', 'Sidamulih'],
+    // DKI Jakarta
+    'Jakarta Pusat': ['Gambir', 'Sawah Besar', 'Kemayoran', 'Senen', 'Cempaka Putih', 'Menteng', 'Tanah Abang'],
+    'Jakarta Utara': ['Penjaringan', 'Pademangan', 'Tanjung Priok', 'Koja', 'Cilincing'],
+    'Jakarta Barat': ['Kembangan', 'Kebon Jeruk', 'Palmerah', 'Grogol Petamburan', 'Tambora', 'Taman Sari', 'Cengkareng', 'Kalideres'],
+    'Jakarta Selatan': ['Kebayoran Baru', 'Kebayoran Lama', 'Pesanggrahan', 'Cilandak', 'Pasar Minggu', 'Jagakarsa', 'Mampang Prapatan', 'Pancoran', 'Tebet'],
+    'Jakarta Timur': ['Matraman', 'Pulogadung', 'Jatinegara', 'Duren Sawit', 'Kramat Jati', 'Pasar Rebo', 'Cipayung', 'Ciracas', 'Makasar', 'Cakung'],
+    'Kepulauan Seribu': ['Kepulauan Seribu Selatan', 'Kepulauan Seribu Utara'],
+    // Jawa Tengah
+    'Semarang': ['Banyumanik', 'Candisari', 'Gajahmungkur', 'Gayamsari', 'Genuk', 'Gunungpati', 'Mijen', 'Ngaliyan', 'Pedurungan', 'Semarang Barat', 'Semarang Selatan', 'Semarang Tengah', 'Semarang Timur', 'Semarang Utara', 'Tembalang', 'Tugu'],
+    'Surakarta': ['Banjarsari', 'Jebres', 'Laweyan', 'Pasar Kliwon', 'Serengan'],
+    'Salatiga': ['Argomulyo', 'Sidomukti', 'Sidorejo', 'Tingkir'],
+    'Magelang': ['Bandongan', 'Borobudur', 'Candimulyo', 'Dukun', 'Grabag', 'Kajoran', 'Kaliangkrik', 'Mertoyudan', 'Mungkid', 'Muntilan', 'Ngablak', 'Ngluwar', 'Salam', 'Sawangan', 'Secang', 'Srumbung', 'Tegalrejo', 'Tempuran', 'Windusari'],
+    'Pekalongan': ['Buaran', 'Pekalongan Barat', 'Pekalongan Selatan', 'Pekalongan Timur', 'Pekalongan Utara'],
+    'Tegal': ['Margadana', 'Panggung', 'Slawi', 'Tegal Barat', 'Tegal Timur'],
+    'Brebes': ['Banjarharjo', 'Bantarkawung', 'Brebes', 'Bulakamba', 'Bumiayu', 'Jatibarang', 'Kersana', 'Ketanggungan', 'Larangan', 'Losari', 'Paguyangan', 'Salem', 'Sirampog', 'Songgom', 'Tanjung', 'Tonjong', 'Wanasari'],
+    'Batang': ['Bandar', 'Banyuputih', 'Batang', 'Blado', 'Gringsing', 'Kandeman', 'Limpung', 'Pecalungan', 'Reban', 'Subah', 'Tersono', 'Tulis', 'Warungasem', 'Wonotunggal'],
+    'Kendal': ['Boja', 'Brangsong', 'Cepiring', 'Gemuh', 'Kaliwungu', 'Kangkung', 'Kendal', 'Limbangan', 'Ngampel', 'Pageruyung', 'Patean', 'Patebon', 'Pegandon', 'Plantungan', 'Ringinarum', 'Rowosari', 'Singorojo', 'Sukorejo', 'Weleri'],
+    'Temanggung': ['Bejen', 'Bulakamba', 'Candiroto', 'Gemawang', 'Jumo', 'Kaloran', 'Kandangan', 'Kedu', 'Kledung', 'Kranggan', 'Ngadirejo', 'Parakan', 'Pringsurat', 'Selopampang', 'Tembarak', 'Temanggung', 'Tlogomulyo', 'Tretep', 'Tuntang', 'Wonoboyo'],
+    'Wonogiri': ['Batuwarno', 'Bulukerto', 'Eromoko', 'Girimarto', 'Giritontro', 'Giriwoyo', 'Jatipurno', 'Jatisrono', 'Karangtengah', 'Manyaran', 'Ngadirojo', 'Nguntoronadi', 'Puhpelem', 'Purwantoro', 'Selogiri', 'Sidoharjo', 'Slogohimo', 'Tirtomoyo', 'Wonogiri'],
+    'Purworejo': ['Bagelen', 'Banyuurip', 'Bayanan', 'Bener', 'Bruno', 'Butuh', 'Gebang', 'Grabag', 'Kaligesing', 'Kemiri', 'Kutoarjo', 'Loano', 'Pituruh', 'Purwodadi', 'Purworejo', 'Puworedjo'],
+    'Kebumen': ['Adimulyo', 'Alian', 'Ambal', 'Ayah', 'Bonorowo', 'Buayan', 'Buluspesantren', 'Gombong', 'Karanganyar', 'Karanggayam', 'Karangsambung', 'Kebumen', 'Klirong', 'Kutowinangun', 'Kuwarasan', 'Mirit', 'Padureso', 'Pejagoan', 'Petanahan', 'Poncowarno', 'Prembun', 'Rowokele', 'Sadang', 'Sempor', 'Sruweng'],
+    'Banjarnegara': ['Banjarmangu', 'Banjarnegara', 'Batur', 'Bawang', 'Kalibening', 'Karangkobar', 'Madukara', 'Mandiraja', 'Pagedongan', 'Pagentan', 'Pandanarum', 'Pejawaran', 'Punggelan', 'Purwanegara', 'Purworejo Klampok', 'Rakit', 'Sigaluh', 'Susukan', 'Wanadadi', 'Wanayasa'],
+    'Purbalingga': ['Bobotsari', 'Bojongsari', 'Bukateja', 'Kaligondang', 'Kalimanah', 'Karanganyar', 'Karangjambu', 'Karangmoncol', 'Karangreja', 'Kejobong', 'Kemangkon', 'Kertanegara', 'Kutasari', 'Mrebet', 'Padamara', 'Pengadegan', 'Purbalingga', 'Rembang'],
+    'Wonosobo': ['Garung', 'Kalibawang', 'Kalikajar', 'Kaliwiro', 'Kejajar', 'Kepil', 'Kertek', 'Leksono', 'Mojotengah', 'Sapuran', 'Selomerto', 'Sukoharjo', 'Wadaslintang', 'Watumalang', 'Wonosobo'],
+    'Boyolali': ['Ampel', 'Andong', 'Banyudono', 'Boyolali', 'Cepogo', 'Gladagsari', 'Juwangi', 'Karanggede', 'Kemusu', 'Klego', 'Musuk', 'Ngemplak', 'Nogosari', 'Sambi', 'Sawit', 'Selo', 'Simo', 'Teras', 'Wonosegoro'],
+    'Klaten': ['Bayat', 'Cawas', 'Ceper', 'Delanggu', 'Gantiwarno', 'Jogonalan', 'Juwiring', 'Kalikotes', 'Karanganom', 'Karangdowo', 'Karangnongko', 'Kebonarum', 'Kemalang', 'Klaten Selatan', 'Klaten Tengah', 'Klaten Utara', 'Manisrenggo', 'Ngawen', 'Pedan', 'Polanharjo', 'Prambanan', 'Trucuk', 'Tulung', 'Wedi', 'Wonosari'],
+    'Sukoharjo': ['Bendosari', 'Bulu', 'Gatak', 'Grogol', 'Kartasura', 'Mojolaban', 'Ngemplak', 'Nguter', 'Polokarto', 'Sukoharjo', 'Tawangsari', 'Weru'],
+    'Karanganyar': ['Colomadu', 'Gondangrejo', 'Jaten', 'Jatipuro', 'Jatiyoso', 'Jenawi', 'Jumantono', 'Jumapolo', 'Karanganyar', 'Karangpandan', 'Kebakkramat', 'Kerjo', 'Matesih', 'Mojogedang', 'Ngargoyoso', 'Tasikmadu', 'Tawangmangu'],
+    'Sragen': ['Gemolong', 'Gesi', 'Gondang', 'Jenar', 'Kalijambe', 'Karangmalang', 'Kedawung', 'Masaran', 'Miri', 'Mondokan', 'Ngrampal', 'Plupuh', 'Sambirejo', 'Sambungmacan', 'Sidoharjo', 'Sragen', 'Sukodono', 'Sumberlawang', 'Tangen', 'Tanon'],
+    'Blora': ['Bangilan', 'Banjarejo', 'Blora', 'Bogorejo', 'Cepu', 'Japah', 'Jati', 'Jepon', 'Jiken', 'Kedungtuban', 'Kradenan', 'Kunduran', 'Ngawen', 'Randublatung', 'Sambong', 'Todanan', 'Tunjungan'],
+    'Rembang': ['Bulu', 'Gunem', 'Kaliori', 'Kragan', 'Lasem', 'Pancur', 'Rembang', 'Sale', 'Sarang', 'Sedan', 'Sluke', 'Sulang', 'Sumber'],
+    'Pati': ['Batangan', 'Cluwak', 'Dukuhseti', 'Gabus', 'Gembong', 'Gunungwungkal', 'Jaken', 'Jakenan', 'Juwana', 'Kayen', 'Margorejo', 'Margoyoso', 'Pati', 'Pucakwangi', 'Sukolilo', 'Tambakromo', 'Tayu', 'Tlogowungu', 'Trangkil', 'Wedari', 'Winong'],
+    'Kudus': ['Bae', 'Dawe', 'Gebog', 'Jati', 'Jekulo', 'Kaliwungu', 'Kudus', 'Mejobo', 'Undaan'],
+    'Jepara': ['Bangsri', 'Batealit', 'Donorojo', 'Jepara', 'Kalinyamatan', 'Karimunjawa', 'Kedung', 'Keling', 'Kembang', 'Mayong', 'Mlonggo', 'Nalumsari', 'Pakis Aji', 'Pecangaan', 'Tahunan', 'Welahan'],
+    'Demak': ['Bonang', 'Demak', 'Dempet', 'Gajah', 'Guntur', 'Karanganyar', 'Karangawen', 'Karangtengah', 'Kebonagung', 'Mijen', 'Mranggen', 'Sayung', 'Wedung', 'Wonosalam'],
+    'Grobogan': ['Brati', 'Gabus', 'Geyer', 'Godong', 'Grobogan', 'Gubug', 'Karangrayung', 'Kedungjati', 'Klambu', 'Kradenan', 'Ngaringan', 'Penawangan', 'Pulokulon', 'Purwodadi', 'Tanggungharjo', 'Tawangharjo', 'Tegowanu', 'Toroh', 'Wirosari'],
+    'Sleman': ['Berbah', 'Cangkringan', 'Depok', 'Gamping', 'Godean', 'Kalasan', 'Minggir', 'Mlati', 'Moyudan', 'Ngaglik', 'Ngemplak', 'Pakem', 'Prambanan', 'Seyegan', 'Sleman', 'Tempel', 'Turi']
+};
+
+let citySubdistricts = {};
+for (let province in provinceCities) {
+    provinceCities[province].forEach(city => {
+        if (cityDistricts[city]) {
+            citySubdistricts[city] = cityDistricts[city];
+        } else {
+            citySubdistricts[city] = subdistrictData; // fallback
+        }
+    });
+}
+
+let subdistrictVillages = {
+    // DKI Jakarta
+    'Gambir': ['Cideng', 'Duri Pulo', 'Gambir', 'Kebon Kelapa', 'Petojo Selatan', 'Petojo Utara'],
+    'Sawah Besar': ['Gunung Sahari Utara', 'Karang Anyar', 'Kartini', 'Mangga Dua Selatan', 'Pasar Baru'],
+    'Kemayoran': ['Cempaka Baru', 'Gunung Sahari Selatan', 'Harapan Mulya', 'Kebon Kosong', 'Kemayoran', 'Serdang', 'Sumur Batu', 'Utan Panjang'],
+    'Senen': ['Bungur', 'Kenari', 'Kramat', 'Kwitang', 'Paseban', 'Senen'],
+    'Cempaka Putih': ['Cempaka Putih Barat', 'Cempaka Putih Timur', 'Rawasari'],
+    'Menteng': ['Cikini', 'Gondangdia', 'Kebon Sirih', 'Menteng', 'Pegangsaan'],
+    'Tanah Abang': ['Bendungan Hilir', 'Gelora', 'Kampung Bali', 'Karet Tengsin', 'Kebon Kacang', 'Petamburan'],
+    'Penjaringan': ['Kamal Muara', 'Kapuk Muara', 'Pejagalan', 'Penjaringan', 'Pluit'],
+    'Pademangan': ['Ancol', 'Pademangan Barat', 'Pademangan Timur'],
+    'Tanjung Priok': ['Kebon Bawang', 'Papanggo', 'Sunter Agung', 'Sunter Jaya', 'Tanjung Priok', 'Warakas'],
+    'Koja': ['Koja', 'Lagoa', 'Rawa Badak Selatan', 'Rawa Badak Utara', 'Tugu Selatan', 'Tugu Utara'],
+    'Cilincing': ['Cilincing', 'Kalibaru', 'Marunda', 'Rorotan', 'Semper Barat', 'Semper Timur', 'Sukapura'],
+    'Kembangan': ['Joglo', 'Kembangan Selatan', 'Kembangan Utara', 'Meruya Selatan', 'Meruya Utara', 'Srengseng'],
+    'Kebon Jeruk': ['Duri Kepa', 'Kebon Jeruk', 'Kedoya Selatan', 'Kedoya Utara', 'Kelapa Dua', 'Sukabumi Selatan', 'Sukabumi Utara'],
+    'Palmerah': ['Jati Pulo', 'Kemanggisan', 'Kota Bambu Selatan', 'Kota Bambu Utara', 'Palmerah', 'Slipi'],
+    'Grogol Petamburan': ['Grogol', 'Jelambar', 'Jelambar Baru', 'Tanjung Duren Selatan', 'Tanjung Duren Utara', 'Tomang', 'Wijaya Kusuma'],
+    'Tambora': ['Angke', 'Duri Selatan', 'Duri Utara', 'Jembatan Besi', 'Jembatan Lima', 'Kali Anyar', 'Krendang', 'Pekojan', 'Roa Malaka', 'Tambora', 'Tanah Sereal'],
+    'Taman Sari': ['Glodok', 'Keagungan', 'Krukut', 'Mangga Besar', 'Maphar', 'Pinangsia', 'Tangki', 'Taman Sari'],
+    'Cengkareng': ['Cengkareng Barat', 'Cengkareng Timur', 'Duri Kosambi', 'Kapuk', 'Kedaung Kali Angke', 'Rawa Buaya'],
+    'Kalideres': ['Kalideres', 'Kampar', 'Pegadungan', 'Semanan', 'Tegal Alur'],
+    'Kebayoran Baru': ['Cipete Utara', 'Gandaria Utara', 'Gunung', 'Kramat Pela', 'Melawai', 'Pulo', 'Rawa Barat', 'Selong', 'Senayan'],
+    'Kebayoran Lama': ['Cipulir', 'Grogol Selatan', 'Grogol Utara', 'Kebayoran Lama Selatan', 'Kebayoran Lama Utara', 'Pondok Pinang'],
+    'Pesanggrahan': ['Bintaro', 'Pesanggrahan', 'Petukangan Selatan', 'Petukangan Utara', 'Ulujami'],
+    'Cilandak': ['Cilandak Barat', 'Gandaria Selatan', 'Lebak Bulus', 'Pondok Labu'],
+    'Pasar Minggu': ['Cilandak Timur', 'Jati Padang', 'Kebagusan', 'Pasar Minggu', 'Pejaten Barat', 'Pejaten Timur', 'Ragunan'],
+    'Jagakarsa': ['Ciganjur', 'Cipedak', 'Jagakarsa', 'Lenteng Agung', 'Srengseng Sawah', 'Tanjung Barat'],
+    'Mampang Prapatan': ['Bangka', 'Kuningan Barat', 'Mampang Prapatan', 'Pela Mampang', 'Tegal Parang'],
+    'Pancoran': ['Cikoko', 'Duren Tiga', 'Kalibata', 'Pancoran', 'Pengadegan', 'Rawajati'],
+    'Tebet': ['Bukit Duri', 'Kebon Baru', 'Manggarai', 'Manggarai Selatan', 'Menteng Dalam', 'Tebet Barat', 'Tebet Timur', 'Utan Kayu Selatan'],
+    'Matraman': ['Kayu Manis', 'Kebon Manggis', 'Pal Meriam', 'Pisangan Baru', 'Utan Kayu Selatan', 'Utan Kayu Utara'],
+    'Pulogadung': ['Cipinang', 'Jati', 'Jatinegara Kaum', 'Kayu Putih', 'Pisangan Timur', 'Rawamangun'],
+    'Jatinegara': ['Balimester', 'Bidara Cina', 'Cipinang Besar Selatan', 'Cipinang Besar Utara', 'Cipinang Cempedak', 'Rawa Bunga'],
+    'Duren Sawit': ['Duren Sawit', 'Klender', 'Malaka Jaya', 'Malaka Sari', 'Pondok Bambu', 'Pondok Kelapa'],
+    'Kramat Jati': ['Batu Ampar', 'Balekambang', 'Cililitan', 'Cawang', 'Dukuh', 'Kampung Tengah', 'Kramat Jati'],
+    'Pasar Rebo': ['Baru', 'Cijantung', 'Gedong', 'Kalisari', 'Pekayon'],
+    'Cipayung': ['Bambu Apus', 'Ceger', 'Cilangkap', 'Cipayung', 'Lubang Buaya', 'Munjul', 'Pondok Ranggon', 'Setu'],
+    'Ciracas': ['Cibubur', 'Ciracas', 'Kelapa Dua Wetan', 'Rambutan', 'Susukan'],
+    'Makasar': ['Cipinang Melayu', 'Halim Perdana Kusuma', 'Kebon Pala', 'Makasar', 'Pinang Ranti'],
+    'Cakung': ['Cakung Barat', 'Cakung Timur', 'Jatinegara', 'Penggilingan', 'Pulo Gebang', 'Rawa Terate', 'Ujung Menteng'],
+    'Kepulauan Seribu Selatan': ['Pulau Pari', 'Pulau Tidung', 'Pulau Untung Jawa'],
+    'Kepulauan Seribu Utara': ['Pulau Harapan', 'Pulau Kelapa', 'Pulau Panggang']
+};
+// Populate subdistrictVillages based on cityDistricts for other provinces
+for (let city in cityDistricts) {
+    if (!['Jakarta Pusat', 'Jakarta Utara', 'Jakarta Barat', 'Jakarta Selatan', 'Jakarta Timur', 'Kepulauan Seribu'].includes(city)) {
+        cityDistricts[city].forEach(district => {
+            if (!subdistrictVillages[district]) {
+                subdistrictVillages[district] = villageData;
+            }
+        });
+    }
+}
+// Fallback for old subdistrictData
+subdistrictData.forEach(subdistrict => {
+    if (!subdistrictVillages[subdistrict]) {
+        subdistrictVillages[subdistrict] = villageData;
+    }
+});
+
+        // Populate Patient Dropdowns
+        function populatePatientDropdowns() {
+            // Ethnicity
+            const ethnicitySelect = document.getElementById('patientEthnicity');
+            ethnicitySelect.innerHTML = '<option value="">Pilih Suku...</option>' +
+                ethnicityData.map(item => `<option value="${item}">${item}</option>`).join('');
+
+            // Education
+            const educationSelect = document.getElementById('patientEducation');
+            educationSelect.innerHTML = '<option value="">Pilih Pendidikan...</option>' +
+                educationData.map(item => `<option value="${item}">${item}</option>`).join('');
+
+            // Occupation
+            const occupationSelect = document.getElementById('patientOccupation');
+            occupationSelect.innerHTML = '<option value="">Pilih Pekerjaan...</option>' +
+                occupationData.map(item => `<option value="${item}">${item}</option>`).join('');
+
+            // Poli Tujuan
+            const poliSelect = document.getElementById('patientPoli');
+            poliSelect.innerHTML = '<option value="">Pilih Poli Tujuan...</option>' +
+                poliData.map(poli => `<option value="${poli}">${poli}</option>`).join('');
+
+            // Province
+            const provinceSelect = document.getElementById('patientProvince');
+            provinceSelect.innerHTML = '<option value="">Pilih Provinsi...</option>' +
+                provinceData.map(item => `<option value="${item}">${item}</option>`).join('');
+
+            // City/District - initially empty, will be populated based on province
+            const citySelect = document.getElementById('patientCity');
+            citySelect.innerHTML = '<option value="">Pilih Kabupaten/Kota...</option>';
+
+            // Subdistrict
+            const subdistrictSelect = document.getElementById('patientSubdistrict');
+            subdistrictSelect.innerHTML = '<option value="">Pilih Kecamatan...</option>' +
+                subdistrictData.map(item => `<option value="${item}">${item}</option>`).join('');
+
+            // Village
+            const villageSelect = document.getElementById('patientVillage');
+            villageSelect.innerHTML = '<option value="">Pilih Kelurahan...</option>' +
+                villageData.map(item => `<option value="${item}">${item}</option>`).join('');
+
+            // Payment Method
+            const paymentSelect = document.getElementById('patientPayment');
+            paymentSelect.innerHTML = '<option value="">Pilih...</option>' +
+                paymentMethods.map(method => {
+                    const displayText = method === 'umum/mandiri' ? 'Umum/Mandiri' :
+                                      method === 'BPJS' ? 'BPJS Kesehatan' :
+                                      method === 'asuransi' ? 'Asuransi' :
+                                      method === 'perusahaan' ? 'Perusahaan' : method;
+                    return `<option value="${method}">${displayText}</option>`;
+                }).join('');
+        }
+
+        // Open Returning Patient Modal
+        function openReturningPatientModal() {
+            renderReturningPatientsTable();
+            document.getElementById('returningPatientModal').classList.add('active');
+        }
+
+        // Close Returning Patient Modal
+        function closeReturningPatientModal() {
+            document.getElementById('returningPatientModal').classList.remove('active');
+            document.getElementById('returningPatientSearch').value = '';
+        }
+
+        // Render Returning Patients Table
+        function renderReturningPatientsTable(filteredPatients = null) {
+            const tbody = document.getElementById('returningPatientsBody');
+            const patientsToShow = filteredPatients || patients;
+
+            tbody.innerHTML = patientsToShow.map((patient, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${patient.id}</td>
+                    <td>${patient.name}</td>
+                    <td>${patient.gender === '248153007' ? 'Laki-laki' : patient.gender === '248152002' ? 'Perempuan' : patient.gender === '385633005' ? 'Tidak mengisi' : patient.gender === '261665006' ? 'Tidak dapat ditentukan' : 'Tidak diketahui'}</td>
+                    <td>${patient.birthDate}</td>
+                    <td>
+                        <button class="action-btn" onclick="selectReturningPatient(${patients.indexOf(patient)})">Pilih</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Search Returning Patients
+        function searchReturningPatients(query) {
+            if (query.trim() === '') {
+                renderReturningPatientsTable();
+                return;
+            }
+
+            const filtered = patients.filter(patient =>
+                patient.name.toLowerCase().includes(query.toLowerCase()) ||
+                patient.id.toLowerCase().includes(query.toLowerCase())
+            );
+            renderReturningPatientsTable(filtered);
+        }
+
+        // Select Returning Patient
+        function selectReturningPatient(index) {
+            const patient = patients[index];
+            closeReturningPatientModal();
+
+            // Open patient modal for returning patient registration
+            openPatientModal();
+            document.querySelector('#patientModal h2').textContent = 'Pendaftaran Pasien Lama';
+
+            // Populate all fields except poli tujuan and cara pembayaran
+            document.getElementById('patientName').value = patient.name;
+            document.getElementById('patientRecordNumber').value = patient.recordNumber;
+            document.getElementById('patientNIK').value = patient.nik;
+            document.getElementById('patientMotherName').value = patient.motherName;
+            document.getElementById('patientBirthPlace').value = patient.birthPlace;
+            document.getElementById('patientBirthDate').value = patient.birthDate;
+            document.getElementById('patientGender').value = patient.gender;
+            document.getElementById('patientReligion').value = patient.religion;
+            document.getElementById('patientEthnicity').value = patient.ethnicity;
+            document.getElementById('patientLanguages').value = patient.languages;
+            document.getElementById('patientEducation').value = patient.education;
+            document.getElementById('patientOccupation').value = patient.occupation;
+            document.getElementById('patientMaritalStatus').value = patient.maritalStatus;
+            document.getElementById('patientPhone').value = patient.phone;
+
+            // Parse address
+            const addressParts = patient.address.split(', ');
+            document.getElementById('patientProvince').value = addressParts[0] || '';
+            updateCityDropdown();
+            document.getElementById('patientCity').value = addressParts[1] || '';
+            updateSubdistrictDropdown();
+            document.getElementById('patientSubdistrict').value = addressParts[2] || '';
+            updateVillageDropdown();
+            document.getElementById('patientVillage').value = addressParts[3] || '';
+            document.getElementById('patientRT').value = addressParts[4]?.replace('RT ', '') || '';
+            document.getElementById('patientRW').value = addressParts[5]?.replace('RW ', '') || '';
+            document.getElementById('patientPostalCode').value = addressParts[6] || '';
+
+            // Handle custom religion
+            if (['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu', 'Penghayat'].includes(patient.religion)) {
+                document.getElementById('patientReligion').value = patient.religion;
+            } else {
+                document.getElementById('patientReligion').value = 'lain-lain';
+                document.getElementById('customReligion').value = patient.religion;
+                document.getElementById('customReligion').style.display = 'block';
+            }
+
+            // Leave poli tujuan and cara pembayaran empty for selection
+            document.getElementById('patientPoli').value = '';
+            document.getElementById('patientPayment').value = '';
+        }
+
+        // Populate Patient Data in Mapping Modal
+        function populatePatientData() {
+            const selectedIndex = document.getElementById('selectedPatient').getAttribute('data-patient-index');
+            if (selectedIndex !== null && selectedIndex !== '') {
+                const patient = patients[parseInt(selectedIndex)];
+                document.getElementById('genderDisplay').value = patient.gender === '248153007' ? 'Laki-laki' :
+                    patient.gender === '248152002' ? 'Perempuan' :
+                    patient.gender === '385633005' ? 'Tidak mengisi' :
+                    patient.gender === '261665006' ? 'Tidak dapat ditentukan' : 'Tidak diketahui';
+                // Calculate age
+                const birthDate = new Date(patient.birthDate);
+                const today = new Date();
+                let age = today.getFullYear() - birthDate.getFullYear();
+                const monthDiff = today.getMonth() - birthDate.getMonth();
+                if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                    age--;
+                }
+                document.getElementById('ageDisplay').value = age;
+            } else {
+                document.getElementById('genderDisplay').value = '';
+                document.getElementById('ageDisplay').value = '';
+            }
+        }
+
+        // Load Data from Local Storage
+        function loadData() {
+            mappings = JSON.parse(localStorage.getItem('snomedMappings')) || [];
+            patients = JSON.parse(localStorage.getItem('snomedPatients')) || [];
+            // Load diagnosisData from localStorage if available, else use default
+            let storedDiagnosis = localStorage.getItem('snomedDiagnosis');
+            diagnosisData = storedDiagnosis ? JSON.parse(storedDiagnosis) : diagnosisData;
+            // Load proceduresData from localStorage if available, else use default
+            let storedProcedures = localStorage.getItem('snomedProcedures');
+            proceduresData = storedProcedures ? JSON.parse(storedProcedures) : proceduresData;
+            // Ensure new items are included
+            const newProcedureItems = [
+                {code: '288182009', display: 'Extracorporeal kidney (procedure)'},
+                {code: '387381009', display: 'Methotrexate (substance)'}
+            ];
+            newProcedureItems.forEach(newItem => {
+                if (!proceduresData.find(item => item.code === newItem.code)) {
+                    proceduresData.push(newItem);
+                }
+            });
+            // Load medicationsData from localStorage if available, else use default
+            let storedMedications = localStorage.getItem('snomedMedications');
+            medicationsData = storedMedications ? JSON.parse(storedMedications) : medicationsData;
+            // Ensure new medication items are included
+            const newMedicationsItems = [
+                {code: '3732001', display: 'Mefenamic acid (Asam Mefenamat)'},
+                {code: '26643006', display: 'Oral route (qualifier value)'},
+                {code: '387473009', display: 'Desoximetasone (substance)'},
+                {code: '321574000', display: 'Product containing precisely clozapine 100 milligram/1 each conventional release oral tablet (clinical drug)'},
+                {code: '321573006', display: 'Product containing precisely clozapine 25 milligram/1 each conventional release oral tablet (clinical drug)'},
+                {code: '377145005', display: 'Product containing precisely lorazepam 2 milligram/1 each conventional release oral tablet (clinical drug)'},
+                {code: '321590000', display: 'Product containing precisely risperidone 2 milligram/1 each conventional release oral tablet (clinical drug)'},
+                {code: '372523007', display: 'Cetirizine (substance)'},
+                {code: '61968008', display: 'Syringe, device (physical object)'},
+                {code: '387120000', display: 'Trihexyphenidyl (substance)'},
+                {code: '776251005', display: 'Product containing only hydrocortisone (medicinal product)'},
+                {code: '319861004', display: 'Product containing precisely tranexamic acid 500 milligram/1 each conventional release oral tablet (clinical drug)'},
+                {code: '782059006', display: 'Product containing precisely phytomenadione 2 milligram/1 milliliter conventional release solution for injection (clinical drug)'},
+                {code: '782087002', display: 'Product containing precisely ranitidine (as ranitidine hydrochloride) 25 milligram/1 milliliter conventional release solution for injection (clinical drug)'},
+                {code: '323973007', display: 'Product containing precisely cefixime 200 milligram/1 each conventional release oral tablet (clinical drug)'},
+                {code: '784645002', display: 'Product containing precisely water 1 gram/1 milliliter conventional release solution for injection (clinical drug)'},
+                {code: '372584003', display: 'Dexamethasone (substance)'},
+                {code: '387423006', display: 'Propofol (substance)'},
+                {code: '387207008', display: 'Ibuprofen (substance)'},
+                {code: '317315001', display: 'Product containing precisely ranitidine bismuth citrate 400 milligram/1 each conventional release oral tablet (clinical drug)'},
+                {code: '372670001', display: 'Ceftriaxone (substance)'},
+                {code: '386858008', display: 'Tramadol (substance)'},
+                {code: '782124009', display: 'Product containing precisely tranexamic acid 100 milligram/1 milliliter conventional release solution for injection (clinical drug)'},
+                {code: '781998001', display: 'Product containing precisely midazolam (as midazolam hydrochloride) 5 milligram/1 milliliter conventional release solution for injection (clinical drug)'},
+                {code: '387390002', display: 'Sodium chloride (substance)'},
+                {code: '433853007', display: 'Infusion of drug or medicament via intravenous drip (procedure)'},
+                {code: '322236009', display: 'Product containing precisely paracetamol 500 milligram/1 each conventional release oral tablet (clinical drug)'},
+                {code: '323013002', display: 'Product containing precisely gabapentin 100 milligram/1 each conventional release oral capsule (clinical drug)'},
+                {code: '1177114002', display: 'Product containing precisely mecobalamin 1.5 milligram/1 each conventional release oral tablet (clinical drug)'},
+                {code: '766146009', display: 'Product containing precisely omeprazole (as omeprazole sodium) 40 milligram/1 vial powder for conventional release solution for injection (clinical drug)'},
+                {code: '1237158007', display: 'Product containing precisely paracetamol 10 milligram/1 milliliter conventional release solution for infusion (clinical drug)'},
+                {code: '22165008', display: 'Metamizole sodium (substance)'},
+                {code: '317291008', display: 'containing precisely omeprazole 20 milligram/1 each conventional release oral capsule (clinical drug)'},
+                {code: '376721009', display: 'containing precisely sucralfate 100 milligram/1 milliliter conventional release oral suspension (clinical drug)'},
+                {code: '259512006', display: 'Mecobalamin (substance)'},
+                {code: '387137007', display: 'Omeprazole (substance)'},
+                {code: '82622003', display: 'Retinol (substance)'},
+                {code: '134622004', display: 'Product containing precisely capecitabine 500 milligram/1 each conventional release oral tablet (clinical drug)'},
+                {code: '374896000', display: 'Product containing precisely tramadol hydrochloride 50 milligram/1 each conventional release oral tablet (clinical drug)'},
+                {code: '323014008', display: 'Product containing precisely gabapentin 300 milligram/1 each conventional release oral capsule (clinical drug)'},
+                {code: '386906001', display: 'Capecitabine (substance)'},
+                {code: '103746007', display: 'Heparin therapy (procedure)'},
+                {code: '701514007', display: 'Inhalation-therapy sodium chloride air purifier (physical object)'},
+                {code: '233579007', display: 'Continuous arteriovenous hemodialysis (procedure)'},
+                {code: '441824002', display: 'Product containing precisely folic acid 1 milligram/1 each conventional release oral tablet (clinical drug)'},
+                {code: '317972000', display: 'Product containing precisely furosemide 40 milligram/1 each conventional release oral tablet (clinical drug)'},
+                {code: '317249006', display: 'Product containing precisely ranitidine (as ranitidine hydrochloride) 150 milligram/1 each conventional release oral tablet (clinical drug)'},
+                {code: '387494007', display: 'Codeine (substance)'},
+                {code: '387440002', display: 'Acetylcysteine (substance)'}
+            ];
+            newMedicationsItems.forEach(newItem => {
+                if (!medicationsData.find(item => item.code === newItem.code)) {
+                    medicationsData.push(newItem);
+                }
+            });
+            // Load findingsData from localStorage if available, else use default
+            let storedFindings = localStorage.getItem('snomedFindings');
+            findingsData = storedFindings ? JSON.parse(storedFindings) : findingsData;
+
+            // Save current data to localStorage
+            localStorage.setItem('snomedDiagnosis', JSON.stringify(diagnosisData));
+            localStorage.setItem('snomedProcedures', JSON.stringify(proceduresData));
+            localStorage.setItem('snomedMedications', JSON.stringify(medicationsData));
+            localStorage.setItem('snomedFindings', JSON.stringify(findingsData));
+
+    // Add default patient "Akah" if not present
+    if (!patients.find(p => p.name === "Akah")) {
+        patients.push({
+            id: "000001",
+            name: "Akah",
+            recordNumber: "000001",
+            nik: "1234567890123456",
+            motherName: "Ibu Akah",
+            birthPlace: "Jakarta",
+            birthDate: "1994-01-01",
+            age: 30,
+            gender: "248153007",
+            religion: "Islam",
+            ethnicity: "Jawa",
+            languages: "Bahasa Indonesia",
+            education: "SMA",
+            occupation: "Tidak Bekerja",
+            maritalStatus: "Belum Menikah",
+            phone: "081234567890",
+            poli: "Psikiatri",
+            payment: "BPJS",
+            address: "DKI Jakarta, Jakarta Pusat, Gambir, Cideng, RT 01, RW 01, 10110",
+            registrationDate: "2023-01-01"
+        });
+    }
+
+    // Add default mapping for "Akah" if not present
+    if (!mappings.find(m => m.patientName === "Akah")) {
+        mappings.push({
+            patientId: "000001",
+            patientName: "Akah",
+            gender: "248153007",
+            genderDisplay: "Laki-laki",
+            age: 30,
+            admissionDate: "2023-01-01",
+            chiefComplaint: "162221009",
+            chiefComplaintDisplay: "Restlessness (finding)",
+            medicalHistory: "",
+            medicalHistoryDisplay: "",
+            mainDiagnosis: "58214004",
+            diagnosisDisplay: "Schizophrenia (disorder)",
+            secondaryDiagnosis: "238575004",
+            secondaryDiagnosisDisplay: "Allergic contact dermatitis (disorder)",
+            procedure: "416608005",
+            procedureDisplay: "Drug therapy (procedure)",
+            medication: "",
+            medicationDisplay: ""
+        });
+    }
+
+    // Add default patient "Budi Santoso" if not present
+    if (!patients.find(p => p.name === "Budi Santoso")) {
+        patients.push({
+            id: "000004",
+            name: "Budi Santoso",
+            recordNumber: "000004",
+            nik: "1234567890123457",
+            motherName: "Ibu Budi",
+            birthPlace: "Surabaya",
+            birthDate: "1985-05-15",
+            age: 39,
+            gender: "248153007",
+            religion: "Islam",
+            ethnicity: "Jawa",
+            languages: "Bahasa Indonesia",
+            education: "SMA",
+            occupation: "Wiraswasta",
+            maritalStatus: "Menikah",
+            phone: "081234567891",
+            poli: "Umum",
+            payment: "BPJS",
+            address: "Jawa Timur, Surabaya, Genteng, Embong Kaliasin, RT 02, RW 03, 60271",
+            registrationDate: "2023-10-01"
+        });
+    }
+
+    // Add default mapping for "Budi Santoso" if not present
+    if (!mappings.find(m => m.patientName === "Budi Santoso")) {
+        mappings.push({
+            patientId: "000004",
+            patientName: "Budi Santoso",
+            gender: "248153007",
+            genderDisplay: "Laki-laki",
+            age: 39,
+            admissionDate: "2023-10-01",
+            chiefComplaint: "386661006, 49727002, 267036007",
+            chiefComplaintDisplay: "Fever (finding), Cough (finding), Dyspnea (finding)",
+            medicalHistory: "38341003, 44054006",
+            medicalHistoryDisplay: "Hypertensive disorder (disorder), Diabetes mellitus type 2 (disorder)",
+            mainDiagnosis: "233604007",
+            diagnosisDisplay: "Pneumonia (disorder)",
+            secondaryDiagnosis: "",
+            secondaryDiagnosisDisplay: "",
+            procedure: "787024001, 385949008",
+            procedureDisplay: "Fluid resuscitation (procedure), Administration of antibiotic (procedure)",
+            medication: "387517004, 372567009, 372584003",
+            medicationDisplay: "Paracetamol, Amoxicillin, Dexamethasone"
+        });
+    }
+
+    // Add default patient "Siti Aminah" if not present
+    if (!patients.find(p => p.name === "Siti Aminah")) {
+        patients.push({
+            id: "000003",
+            name: "Siti Aminah",
+            recordNumber: "000003",
+            nik: "1234567890123458",
+            motherName: "Ibu Siti",
+            birthPlace: "Jakarta",
+            birthDate: "1978-03-20",
+            age: 45,
+            gender: "248152002",
+            religion: "Islam",
+            ethnicity: "Jawa",
+            languages: "Bahasa Indonesia",
+            education: "SMA",
+            occupation: "Ibu Rumah Tangga",
+            maritalStatus: "Menikah",
+            phone: "081234567892",
+            poli: "Umum",
+            payment: "BPJS",
+            address: "DKI Jakarta, Jakarta Pusat, Tanah Abang, Kebon Kacang, RT 01, RW 02, 10230",
+            registrationDate: "2023-10-02"
+        });
+    }
+
+    // Add default mapping for "Siti Aminah" if not present
+    if (!mappings.find(m => m.patientName === "Siti Aminah")) {
+        mappings.push({
+            patientId: "000003",
+            patientName: "Siti Aminah",
+            gender: "248152002",
+            genderDisplay: "Perempuan",
+            age: 45,
+            admissionDate: "2023-10-02",
+            chiefComplaint: "386661006, 49727002, 267036007",
+            chiefComplaintDisplay: "Fever (finding), Cough (finding), Dyspnea (finding)",
+            medicalHistory: "38341003, 44054006",
+            medicalHistoryDisplay: "Hypertensive disorder (disorder), Diabetes mellitus type 2 (disorder)",
+            mainDiagnosis: "233604007",
+            diagnosisDisplay: "Pneumonia (disorder)",
+            secondaryDiagnosis: "",
+            secondaryDiagnosisDisplay: "",
+            procedure: "787024001, 385949008",
+            procedureDisplay: "Fluid resuscitation (procedure), Administration of antibiotic (procedure)",
+            medication: "387517004, 372567009, 372584003",
+            medicationDisplay: "Paracetamol, Amoxicillin, Dexamethasone"
+        });
+    }
+
+    // Save updated data to localStorage
+    localStorage.setItem('snomedPatients', JSON.stringify(patients));
+    localStorage.setItem('snomedMappings', JSON.stringify(mappings));
+
+    // Debug logging
+    console.log('Loaded diagnosisData:', diagnosisData);
+    console.log('Diagnosis data length:', diagnosisData.length);
+    console.log('Loaded medicationsData:', medicationsData);
+    console.log('Medications data length:', medicationsData.length);
+    console.log('Loaded findingsData:', findingsData);
+    console.log('Findings data length:', findingsData.length);
+}
+
+        // Save Data to Local Storage
+        function saveData() {
+            localStorage.setItem('snomedMappings', JSON.stringify(mappings));
+            localStorage.setItem('snomedPatients', JSON.stringify(patients));
+            localStorage.setItem('snomedDiagnosis', JSON.stringify(diagnosisData));
+            localStorage.setItem('snomedProcedures', JSON.stringify(proceduresData));
+            localStorage.setItem('snomedMedications', JSON.stringify(medicationsData));
+            localStorage.setItem('snomedFindings', JSON.stringify(findingsData));
+        }
+
+        // Initialize
+        function init() {
+            loadData();
+            renderTables();
+            renderPatientsTable();
+            populatePatientDropdowns();
+            updateStats();
+            console.log('System initialized');
+        }
+
+        // Toggle Password Visibility
+        function togglePassword() {
+            const passwordInput = document.getElementById('loginPassword');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+            } else {
+                passwordInput.type = 'password';
+            }
+        }
+
+        // Auth Functions
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            console.log('Login attempt:', username, password);
+
+            const validUser = validUsers.find(user => user.username === username && user.password === password);
+            if(validUser) {
+                currentUser = {name: username, username: username};
+
+                // Hide auth container
+                const authContainer = document.getElementById('authContainer');
+                authContainer.style.display = 'none';
+
+                // Show main content
+                const mainContent = document.getElementById('mainContent');
+                mainContent.style.display = 'block';
+                mainContent.classList.add('active');
+
+                // Show user info
+                const userInfo = document.getElementById('userInfo');
+                userInfo.style.display = 'flex';
+                document.getElementById('userName').textContent = 'Halo, ' + username;
+
+                // Populate selects
+                populateSelects();
+
+                // Show dashboard by default after login
+                showSection('dashboard');
+
+                // Show success notification
+                showNotification('Login berhasil! Selamat datang ' + username, 'success');
+
+                console.log('Login successful');
+            } else {
+                showNotification('Username atau password salah!', 'error');
+            }
+
+            return false;
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value;
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            
+            users.push({name, username, email, password});
+            showNotification('Registrasi berhasil! Silakan login', 'success');
+            switchAuthTab('login');
+            document.getElementById('registerForm').reset();
+        }
+
+        function logout() {
+            currentUser = null;
+            
+            // Show auth container
+            const authContainer = document.getElementById('authContainer');
+            authContainer.style.display = 'block';
+            
+            // Hide main content
+            const mainContent = document.getElementById('mainContent');
+            mainContent.style.display = 'none';
+            mainContent.classList.remove('active');
+            
+            // Hide user info
+            const userInfo = document.getElementById('userInfo');
+            userInfo.style.display = 'none';
+            
+            // Reset form
+            document.getElementById('loginForm').reset();
+            
+            showNotification('Logout berhasil', 'success');
+        }
+
+        // Show Notification
+        function showNotification(message, type, size = 'normal') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = 'notification ' + type;
+            if (size === 'small') {
+                notification.classList.add('small');
+            }
+            notification.classList.add('show');
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+                if (size === 'small') {
+                    notification.classList.remove('small');
+                }
+            }, 3000);
+        }
+
+        // Section Navigation
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Render Tables
+        function renderTables() {
+            renderDiagnosisTable();
+            renderProceduresTable();
+            renderMedicationsTable();
+            renderFindingsTable();
+            renderMappingsTable();
+        }
+
+        function renderDiagnosisTable() {
+            const tbody = document.getElementById('diagnosisBody');
+            tbody.innerHTML = diagnosisData.map((item, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${item.code}</td>
+                    <td>${item.display}</td>
+                    <td class="action-cell">
+                        <button class="action-btn delete-btn" onclick="deleteData('diagnosis', ${index})">Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderProceduresTable() {
+            const tbody = document.getElementById('proceduresBody');
+            tbody.innerHTML = proceduresData.map((item, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${item.code}</td>
+                    <td>${item.display}</td>
+                    <td>
+                        <button class="action-btn delete-btn" onclick="deleteData('procedures', ${index})">Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderMedicationsTable() {
+            const tbody = document.getElementById('medicationsBody');
+            tbody.innerHTML = medicationsData.map((item, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${item.code}</td>
+                    <td>${item.display}</td>
+                    <td>
+                        <button class="action-btn delete-btn" onclick="deleteData('medications', ${index})">Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderFindingsTable() {
+            const tbody = document.getElementById('findingsBody');
+            tbody.innerHTML = findingsData.map((item, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${item.code}</td>
+                    <td>${item.display}</td>
+                    <td>
+                        <button class="action-btn delete-btn" onclick="deleteData('findings', ${index})">Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderMappingsTable() {
+            const tbody = document.getElementById('mappingsBody');
+            const recentBody = document.getElementById('recentMappingsBody');
+
+            const content = mappings.map((item, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${item.patientName}</td>
+                    <td>${item.genderDisplay}</td>
+                    <td>${item.age} tahun</td>
+                    <td>${item.diagnosisDisplay}</td>
+                    <td>${item.admissionDate}</td>
+                    <td class="action-cell">
+                        <button class="action-btn" onclick="viewMapping(${index})">Lihat</button>
+                        <button class="action-btn" onclick="editMapping(${index})" style="background: #2196F3;">Edit</button>
+                        <button class="action-btn delete-btn" onclick="deleteMapping(${index})">Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            tbody.innerHTML = content;
+            recentBody.innerHTML = mappings.slice(-5).reverse().map((item, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${item.patientName}</td>
+                    <td>${item.admissionDate}</td>
+                    <td>${item.diagnosisDisplay}</td>
+                    <td>
+                        <button class="action-btn" onclick="viewMapping(${mappings.length - 1 - index})">Lihat</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderPatientsTable() {
+            const tbody = document.getElementById('patientsBody');
+            tbody.innerHTML = patients.map((patient, index) => {
+                // Truncate address for display
+                const addressParts = patient.address.split(', ');
+                const shortAddress = addressParts.length > 3 ? addressParts.slice(0, 3).join(', ') + '...' : patient.address;
+
+                return `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${patient.id}</td>
+                    <td>${patient.name}</td>
+                    <td>${patient.gender === '248153007' ? 'Laki-laki' : patient.gender === '248152002' ? 'Perempuan' : patient.gender === '385633005' ? 'Tidak mengisi' : patient.gender === '261665006' ? 'Tidak dapat ditentukan' : 'Tidak diketahui'}</td>
+                    <td>${patient.birthDate}</td>
+                    <td title="${patient.address}">${shortAddress}</td>
+                    <td>${patient.phone}</td>
+                    <td>${patient.poli || '-'}</td>
+                    <td>${patient.payment || '-'}</td>
+                    <td>${patient.registrationDate}</td>
+            <td class="action-cell">
+                <button class="action-btn" onclick="viewPatient(${index})">Lihat</button>
+                <button class="action-btn" onclick="openPatientModal(${index})" style="background: #2196F3;">Edit</button>
+                <button class="action-btn delete-btn" onclick="deletePatient(${index})">Hapus</button>
+            </td>
+                </tr>
+            `}).join('');
+        }
+
+        // Search Functions
+        function searchTable(tableId, query) {
+            const tbody = document.getElementById(tableId);
+            const rows = tbody.getElementsByTagName('tr');
+            
+            for(let row of rows) {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(query.toLowerCase()) ? '' : 'none';
+            }
+        }
+
+        function searchMappings(query) {
+            searchTable('mappingsBody', query);
+        }
+
+        function searchPatients(query) {
+            searchTable('patientsBody', query);
+        }
+
+        // Modal Functions
+        function openMappingModal(index = -1, preSelectedPatientIndex = -1) {
+            editingMappingIndex = index;
+            const modalTitle = document.querySelector('#mappingModal h2');
+            const submitBtn = document.querySelector('#mappingModal button[type="submit"]');
+
+            const patientSelect = document.getElementById('selectedPatient');
+            patientSelect.innerHTML = '<option value="">Pilih Pasien...</option>' +
+                patients.map((patient, idx) => `<option value="${idx}">${patient.name} (No Rekam Medis: ${patient.id})</option>`).join('');
+
+            if (index >= 0) {
+                // Edit mode
+                const mapping = mappings[index];
+                modalTitle.textContent = 'Edit Mapping Resume Medis';
+                submitBtn.textContent = 'Update Mapping';
+
+                // Populate form with existing data
+                const patientIndex = patients.findIndex(p => p.id === mapping.patientId);
+                document.getElementById('selectedPatient').value = patientIndex;
+                document.getElementById('selectedPatient').setAttribute('data-patient-index', patientIndex);
+                document.getElementById('admissionDate').value = mapping.admissionDate;
+
+                // Populate multi-select fields
+                populateMappingFields(mapping);
+            } else {
+                // Add mode
+                modalTitle.textContent = 'Mapping Resume Medis';
+                submitBtn.textContent = 'Simpan Mapping';
+
+                // Pre-select patient if specified
+                if (preSelectedPatientIndex >= 0) {
+                    document.getElementById('selectedPatient').value = preSelectedPatientIndex;
+                    populatePatientData();
+                }
+            }
+
+            document.getElementById('mappingModal').classList.add('active');
+        }
+
+        function openMappingForPatient(patientIndex) {
+            openMappingModal(-1, patientIndex);
+        }
+
+        function editMapping(index) {
+            openMappingModal(index);
+        }
+
+        function populateMappingFields(mapping) {
+            // Reset selected items
+            selectedItems = {
+                chiefComplaint: [],
+                medicalHistory: [],
+                mainDiagnosis: [],
+                secondaryDiagnosis: [],
+                procedure: [],
+                medication: []
+            };
+
+            // Parse and populate chief complaint
+            if (mapping.chiefComplaint) {
+                selectedItems.chiefComplaint = mapping.chiefComplaint.split(', ').filter(code => code.trim());
+            }
+            updateSelectedDisplay('chiefComplaint');
+
+            // Populate medical history (text field)
+            document.getElementById('medicalHistory').value = mapping.medicalHistory || '';
+
+            // Parse and populate main diagnosis
+            if (mapping.mainDiagnosis) {
+                selectedItems.mainDiagnosis = mapping.mainDiagnosis.split(', ').filter(code => code.trim());
+            }
+            updateSelectedDisplay('mainDiagnosis');
+
+            // Parse and populate secondary diagnosis
+            if (mapping.secondaryDiagnosis) {
+                selectedItems.secondaryDiagnosis = mapping.secondaryDiagnosis.split(', ').filter(code => code.trim());
+            }
+            updateSelectedDisplay('secondaryDiagnosis');
+
+            // Parse and populate procedure
+            if (mapping.procedure) {
+                selectedItems.procedure = mapping.procedure.split(', ').filter(code => code.trim());
+            }
+            updateSelectedDisplay('procedure');
+
+            // Parse and populate medication
+            if (mapping.medication) {
+                selectedItems.medication = mapping.medication.split(', ').filter(code => code.trim());
+            }
+            updateSelectedDisplay('medication');
+
+            // Populate patient data
+            populatePatientData();
+        }
+
+        function closeMappingModal() {
+            document.getElementById('mappingModal').classList.remove('active');
+            document.querySelector('.mapping-form').reset();
+            // Reset selected items
+            selectedItems = {
+                chiefComplaint: [],
+                medicalHistory: [],
+                mainDiagnosis: [],
+                secondaryDiagnosis: [],
+                procedure: [],
+                medication: []
+            };
+            // Clear selected items display
+            document.querySelectorAll('.selected-items').forEach(el => el.innerHTML = '');
+            // Clear input values
+            document.getElementById('chiefComplaint').value = '';
+            document.getElementById('medicalHistory').value = '';
+            document.getElementById('mainDiagnosis').value = '';
+            document.getElementById('secondaryDiagnosis').value = '';
+            document.getElementById('procedure').value = '';
+            document.getElementById('medication').value = '';
+        }
+
+        function openAddModal(type) {
+            currentDataType = type;
+            document.getElementById('addModalTitle').textContent = 'Tambah ' + getTypeName(type);
+            document.getElementById('addModal').classList.add('active');
+        }
+
+        function closeAddModal() {
+            document.getElementById('addModal').classList.remove('active');
+            document.getElementById('newCode').value = '';
+            document.getElementById('newDisplay').value = '';
+        }
+
+        function openPatientModal(index = -1) {
+            editingPatientIndex = index;
+            const modalTitle = document.querySelector('#patientModal h2');
+            const submitBtn = document.querySelector('#patientModal button[type="submit"]');
+
+            // Populate dropdowns first
+            populatePatientDropdowns();
+
+            if (index >= 0) {
+                // Edit mode
+                const patient = patients[index];
+                modalTitle.textContent = 'Edit Data Pasien';
+                submitBtn.textContent = 'Update Pasien';
+
+                // Populate form with existing data
+                document.getElementById('patientName').value = patient.name;
+                document.getElementById('patientRecordNumber').value = patient.recordNumber;
+                document.getElementById('patientNIK').value = patient.nik;
+                document.getElementById('patientMotherName').value = patient.motherName;
+                document.getElementById('patientBirthPlace').value = patient.birthPlace;
+                document.getElementById('patientBirthDate').value = patient.birthDate;
+                document.getElementById('patientGender').value = patient.gender;
+                document.getElementById('patientReligion').value = patient.religion;
+                document.getElementById('patientEthnicity').value = patient.ethnicity;
+                document.getElementById('patientLanguages').value = patient.languages;
+                document.getElementById('patientEducation').value = patient.education;
+                document.getElementById('patientOccupation').value = patient.occupation;
+                document.getElementById('patientMaritalStatus').value = patient.maritalStatus;
+                document.getElementById('patientPhone').value = patient.phone;
+
+                // Parse address
+                const addressParts = patient.address.split(', ');
+                document.getElementById('patientProvince').value = addressParts[0] || '';
+                updateCityDropdown();
+                document.getElementById('patientCity').value = addressParts[1] || '';
+                updateSubdistrictDropdown();
+                document.getElementById('patientSubdistrict').value = addressParts[2] || '';
+                updateVillageDropdown();
+                document.getElementById('patientVillage').value = addressParts[3] || '';
+                document.getElementById('patientRT').value = addressParts[4]?.replace('RT ', '') || '';
+                document.getElementById('patientRW').value = addressParts[5]?.replace('RW ', '') || '';
+                document.getElementById('patientPostalCode').value = addressParts[6] || '';
+
+                // Handle custom religion
+                if (['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu', 'Penghayat'].includes(patient.religion)) {
+                    document.getElementById('patientReligion').value = patient.religion;
+                } else {
+                    document.getElementById('patientReligion').value = 'lain-lain';
+                    document.getElementById('customReligion').value = patient.religion;
+                    document.getElementById('customReligion').style.display = 'block';
+                }
+            } else {
+                // Add mode
+                modalTitle.textContent = 'Pendaftaran Pasien Baru';
+                submitBtn.textContent = 'Simpan';
+                // Generate auto medical record number for new patients based on last saved patient
+                let maxRecord = 0;
+                patients.forEach(patient => {
+                    const num = parseInt(patient.recordNumber);
+                    if (num > maxRecord) maxRecord = num;
+                });
+                const recordNumber = String(maxRecord + 1).padStart(6, '0');
+                document.getElementById('patientRecordNumber').value = recordNumber;
+            }
+
+            document.getElementById('patientModal').classList.add('active');
+        }
+
+        function closePatientModal() {
+            document.getElementById('patientModal').classList.remove('active');
+            document.querySelector('#patientModal form').reset();
+            // Hide custom religion input
+            document.getElementById('customReligion').style.display = 'none';
+            // Reset editing state
+            editingPatientIndex = -1;
+        }
+
+        function resetPatientForm() {
+            document.querySelector('#patientModal form').reset();
+            // Hide custom religion input
+            document.getElementById('customReligion').style.display = 'none';
+            // If in edit mode, repopulate with current patient data
+            if (editingPatientIndex >= 0) {
+                openPatientModal(editingPatientIndex);
+            } else {
+                // Generate new record number for add mode
+                const recordNumber = 'RM' + String(patients.length + 1).padStart(6, '0');
+                document.getElementById('patientRecordNumber').value = recordNumber;
+            }
+        }
+
+        function toggleCustomReligion() {
+            const religionSelect = document.getElementById('patientReligion');
+            const customReligionInput = document.getElementById('customReligion');
+            if (religionSelect.value === 'lain-lain') {
+                customReligionInput.style.display = 'block';
+                customReligionInput.required = true;
+            } else {
+                customReligionInput.style.display = 'none';
+                customReligionInput.required = false;
+                customReligionInput.value = '';
+            }
+        }
+
+        function getTypeName(type) {
+            const names = {
+                diagnosis: 'Diagnosis',
+                procedures: 'Tindakan',
+                medications: 'Obat',
+                findings: 'Keluhan'
+            };
+            return names[type] || type;
+        }
+
+        // Save Functions
+        function saveMappingData(e) {
+            e.preventDefault();
+
+            console.log('saveMappingData called');
+
+            const selectedIndex = parseInt(document.getElementById('selectedPatient').getAttribute('data-patient-index'));
+            const patient = patients[selectedIndex];
+
+            console.log('selectedIndex:', selectedIndex, 'patient:', patient);
+
+            if (!patient || isNaN(selectedIndex)) {
+                showNotification('Silakan pilih pasien terlebih dahulu!', 'error');
+                return;
+            }
+
+            // Helper function to get value and display for fields that can be selected or typed
+            function getFieldValueAndDisplay(fieldId, selectedItems, dataArray) {
+                const inputValue = document.getElementById(fieldId).value.trim();
+                console.log(`${fieldId} inputValue:`, inputValue, 'selectedItems:', selectedItems);
+                if (selectedItems && selectedItems.length > 0) {
+                    return {
+                        value: selectedItems.join(', '),
+                        display: selectedItems.map(code => dataArray.find(item => item.code === code)?.display).filter(display => display).join(', ')
+                    };
+                } else {
+                    // Try to resolve codes in inputValue to display names
+                    const parts = inputValue.split(',').map(p => p.trim());
+                    const resolved = parts.map(part => {
+                        const found = dataArray.find(item => item.code === part);
+                        return found ? found.display : part;
+                    });
+                    return {
+                        value: inputValue,
+                        display: resolved.join(', ')
+                    };
+                }
+            }
+
+            const chiefComplaintData = getFieldValueAndDisplay('chiefComplaint', selectedItems.chiefComplaint, findingsData);
+            const medicalHistoryValue = document.getElementById('medicalHistory').value.trim();
+            const mainDiagnosisData = getFieldValueAndDisplay('mainDiagnosis', selectedItems.mainDiagnosis, diagnosisData);
+            const secondaryDiagnosisData = getFieldValueAndDisplay('secondaryDiagnosis', selectedItems.secondaryDiagnosis, diagnosisData);
+            const procedureData = getFieldValueAndDisplay('procedure', selectedItems.procedure, proceduresData);
+            const medicationData = getFieldValueAndDisplay('medication', selectedItems.medication, medicationsData);
+
+            console.log('mainDiagnosisData:', mainDiagnosisData);
+
+            if (!mainDiagnosisData.value) {
+                showNotification('Silakan isi diagnosis utama!', 'error');
+                return;
+            }
+
+            const mapping = {
+                patientId: patient.id,
+                patientName: patient.name,
+                gender: patient.gender,
+                genderDisplay: patient.gender === '248153007' ? 'Laki-laki' : patient.gender === '248152002' ? 'Perempuan' : patient.gender === '385633005' ? 'Tidak mengisi' : patient.gender === '261665006' ? 'Tidak dapat ditentukan' : 'Tidak diketahui',
+                age: patient.age,
+                admissionDate: document.getElementById('admissionDate').value,
+                chiefComplaint: chiefComplaintData.value,
+                chiefComplaintDisplay: chiefComplaintData.display,
+                medicalHistory: medicalHistoryValue,
+                medicalHistoryDisplay: medicalHistoryValue,
+                mainDiagnosis: mainDiagnosisData.value,
+                diagnosisDisplay: mainDiagnosisData.display,
+                secondaryDiagnosis: secondaryDiagnosisData.value,
+                secondaryDiagnosisDisplay: secondaryDiagnosisData.display,
+                procedure: procedureData.value,
+                procedureDisplay: procedureData.display,
+                medication: medicationData.value,
+                medicationDisplay: medicationData.display
+            };
+
+            console.log('mapping object:', mapping);
+
+            if (editingMappingIndex >= 0) {
+                mappings[editingMappingIndex] = mapping;
+                showNotification('Mapping berhasil diperbarui!', 'success');
+            } else {
+                mappings.push(mapping);
+                showNotification('Mapping berhasil disimpan!', 'success');
+            }
+            editingMappingIndex = -1;
+            saveData();
+            renderMappingsTable();
+            updateStats();
+            closeMappingModal();
+        }
+
+        function saveNewData(e) {
+            e.preventDefault();
+
+            const newData = {
+                code: document.getElementById('newCode').value,
+                display: document.getElementById('newDisplay').value
+            };
+
+            if(currentDataType === 'diagnosis') {
+                diagnosisData.push(newData);
+                renderDiagnosisTable();
+            } else if(currentDataType === 'procedures') {
+                proceduresData.push(newData);
+                renderProceduresTable();
+            } else if(currentDataType === 'medications') {
+                medicationsData.push(newData);
+                renderMedicationsTable();
+            } else if(currentDataType === 'findings') {
+                findingsData.push(newData);
+                renderFindingsTable();
+            }
+
+            saveData();
+            populateSelects();
+            updateStats();
+            closeAddModal();
+            showNotification('Data berhasil ditambahkan!', 'success');
+        }
+
+        function savePatientData(e) {
+            e.preventDefault();
+
+            const birthDate = new Date(document.getElementById('patientBirthDate').value);
+            const today = new Date();
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+
+            const recordNumber = document.getElementById('patientRecordNumber').value;
+            const patient = {
+                id: editingPatientIndex >= 0 ? patients[editingPatientIndex].id : recordNumber,
+                name: document.getElementById('patientName').value,
+                recordNumber: recordNumber,
+                nik: document.getElementById('patientNIK').value,
+                motherName: document.getElementById('patientMotherName').value,
+                birthPlace: document.getElementById('patientBirthPlace').value,
+                birthDate: document.getElementById('patientBirthDate').value,
+                age: age,
+                gender: document.getElementById('patientGender').value,
+                religion: document.getElementById('patientReligion').value === 'lain-lain' ?
+                    document.getElementById('customReligion').value :
+                    document.getElementById('patientReligion').value,
+                ethnicity: document.getElementById('patientEthnicity').value,
+                languages: document.getElementById('patientLanguages').value,
+                education: document.getElementById('patientEducation').value,
+                occupation: document.getElementById('patientOccupation').value,
+                maritalStatus: document.getElementById('patientMaritalStatus').value,
+                phone: document.getElementById('patientPhone').value,
+                poli: document.getElementById('patientPoli').value,
+                payment: document.getElementById('patientPayment').value,
+        address: [
+            document.getElementById('patientProvince').value,
+            document.getElementById('patientCity').value,
+            document.getElementById('patientSubdistrict').value,
+            document.getElementById('patientVillage').value,
+            'RT ' + document.getElementById('patientRT').value,
+            'RW ' + document.getElementById('patientRW').value,
+            document.getElementById('patientPostalCode').value
+        ].filter(part => part && part.trim() !== '').join(', '),
+                registrationDate: editingPatientIndex >= 0 ? patients[editingPatientIndex].registrationDate : new Date().toLocaleDateString('id-ID')
+            };
+
+            if (editingPatientIndex >= 0) {
+                // Update existing patient
+                patients[editingPatientIndex] = patient;
+                showNotification(`Data pasien ${patient.name} berhasil diperbarui!`, 'success');
+            } else {
+                // Add new patient
+                patients.push(patient);
+                const paymentDisplay = patient.payment === 'umum/mandiri' ? 'Umum/Mandiri' :
+                                      patient.payment === 'BPJS' ? 'BPJS' :
+                                      patient.payment === 'asuransi' ? 'Asuransi' :
+                                      patient.payment === 'perusahaan' ? 'Perusahaan' : patient.payment;
+                showNotification(`Pasien ${patient.name} berhasil didaftarkan! Poli Tujuan: ${patient.poli}, Cara Pembayaran: ${paymentDisplay}`, 'success');
+            }
+
+            saveData();
+            renderPatientsTable();
+            updateStats();
+            closePatientModal();
+        }
+
+        function deleteData(type, index) {
+            const typeNames = {
+                diagnosis: 'diagnosis',
+                procedures: 'tindakan',
+                medications: 'obat',
+                findings: 'keluhan'
+            };
+            const itemName = typeNames[type] || 'data';
+            showDeleteConfirmation(itemName, () => {
+                if(type === 'diagnosis') {
+                    diagnosisData.splice(index, 1);
+                    renderDiagnosisTable();
+                } else if(type === 'procedures') {
+                    proceduresData.splice(index, 1);
+                    renderProceduresTable();
+                } else if(type === 'medications') {
+                    medicationsData.splice(index, 1);
+                    renderMedicationsTable();
+                } else if(type === 'findings') {
+                    findingsData.splice(index, 1);
+                    renderFindingsTable();
+                }
+                saveData();
+                updateStats();
+                showNotification('Data berhasil dihapus!', 'success');
+            });
+        }
+
+        function deleteMapping(index) {
+            showDeleteConfirmation('mapping', () => {
+                mappings.splice(index, 1);
+                saveData();
+                renderMappingsTable();
+                updateStats();
+                showNotification('Mapping berhasil dihapus!', 'success');
+            });
+        }
+
+        function viewMapping(index) {
+            const mapping = mappings[index];
+
+            // Helper function to format code and display pairs
+            function formatCodeDisplay(codeString, displayString) {
+                if (!codeString || !displayString) return 'Tidak ada';
+                const codes = codeString.split(', ');
+                const displays = displayString.split(', ');
+                return codes.map((code, i) => `${code} - ${displays[i] || code}`).join('<br>');
+            }
+
+            const content = `
+                <div class="data-section">
+                    <h3>Data Pasien</h3>
+                    <div class="data-row">
+                        <span class="data-label">Nama Pasien:</span>
+                        <span class="data-value">${mapping.patientName}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Jenis Kelamin:</span>
+                        <span class="data-value">${mapping.genderDisplay}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Usia:</span>
+                        <span class="data-value">${mapping.age} tahun</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Tanggal Masuk:</span>
+                        <span class="data-value">${mapping.admissionDate}</span>
+                    </div>
+                </div>
+
+                <div class="data-section">
+                    <h3>Keluhan & Riwayat</h3>
+                    <div class="data-row">
+                        <span class="data-label">Keluhan Utama:</span>
+                        <span class="data-value">${formatCodeDisplay(mapping.chiefComplaint, mapping.chiefComplaintDisplay)}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Riwayat Penyakit:</span>
+                        <span class="data-value">${mapping.medicalHistoryDisplay || 'Tidak ada'}</span>
+                    </div>
+                </div>
+
+                <div class="data-section">
+                    <h3>Diagnosis</h3>
+                    <div class="data-row">
+                        <span class="data-label">Diagnosis Utama:</span>
+                        <span class="data-value">${formatCodeDisplay(mapping.diagnosis, mapping.diagnosisDisplay)}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Diagnosis Sekunder:</span>
+                        <span class="data-value">${formatCodeDisplay(mapping.secondaryDiagnosis, mapping.secondaryDiagnosisDisplay)}</span>
+                    </div>
+                </div>
+
+                <div class="data-section">
+                    <h3>Tindakan & Obat</h3>
+                    <div class="data-row">
+                        <span class="data-label">Tindakan:</span>
+                        <span class="data-value">${formatCodeDisplay(mapping.procedure, mapping.procedureDisplay)}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Obat:</span>
+                        <span class="data-value">${formatCodeDisplay(mapping.medication, mapping.medicationDisplay)}</span>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('viewModalTitle').textContent = 'Detail Mapping Resume Medis';
+            document.getElementById('viewModalBody').innerHTML = content;
+            document.getElementById('viewModal').classList.add('active');
+        }
+
+        function viewPatient(index) {
+            const patient = patients[index];
+
+            const content = `
+                <div class="data-section">
+                    <h3>Informasi Dasar</h3>
+                    <div class="data-row">
+                        <span class="data-label">No Rekam Medis:</span>
+                        <span class="data-value">${patient.recordNumber}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Nama Lengkap:</span>
+                        <span class="data-value">${patient.name}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">NIK:</span>
+                        <span class="data-value">${patient.nik}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Nama Ibu Kandung:</span>
+                        <span class="data-value">${patient.motherName}</span>
+                    </div>
+                </div>
+
+                <div class="data-section">
+                    <h3>Data Kelahiran</h3>
+                    <div class="data-row">
+                        <span class="data-label">Tempat Lahir:</span>
+                        <span class="data-value">${patient.birthPlace}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Tanggal Lahir:</span>
+                        <span class="data-value">${patient.birthDate}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Jenis Kelamin:</span>
+                        <span class="data-value">${patient.gender === '248153007' ? 'Laki-laki' : patient.gender === '248152002' ? 'Perempuan' : patient.gender === '385633005' ? 'Tidak mengisi' : patient.gender === '261665006' ? 'Tidak dapat ditentukan' : 'Tidak diketahui'}</span>
+                    </div>
+                </div>
+
+                <div class="data-section">
+                    <h3>Data Sosial & Demografi</h3>
+                    <div class="data-row">
+                        <span class="data-label">Agama:</span>
+                        <span class="data-value">${patient.religion}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Suku:</span>
+                        <span class="data-value">${patient.ethnicity}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Bahasa yang Dikuasai:</span>
+                        <span class="data-value">${patient.languages}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Pendidikan:</span>
+                        <span class="data-value">${patient.education}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Pekerjaan:</span>
+                        <span class="data-value">${patient.occupation}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Status Perkawinan:</span>
+                        <span class="data-value">${patient.maritalStatus}</span>
+                    </div>
+                </div>
+
+                <div class="data-section">
+                    <h3>Kontak & Alamat</h3>
+                    <div class="data-row">
+                        <span class="data-label">No. Telepon:</span>
+                        <span class="data-value">${patient.phone}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Alamat Lengkap:</span>
+                        <span class="data-value">${patient.address}</span>
+                    </div>
+                </div>
+
+                <div class="data-section">
+                    <h3>Data Registrasi</h3>
+                    <div class="data-row">
+                        <span class="data-label">Tanggal Daftar:</span>
+                        <span class="data-value">${patient.registrationDate}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Poli Tujuan:</span>
+                        <span class="data-value">${patient.poli || '-'}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Cara Pembayaran:</span>
+                        <span class="data-value">${patient.payment === 'umum/mandiri' ? 'Umum/Mandiri' :
+                                      patient.payment === 'BPJS' ? 'BPJS' :
+                                      patient.payment === 'asuransi' ? 'Asuransi' :
+                                      patient.payment === 'perusahaan' ? 'Perusahaan' : patient.payment || '-'}</span>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('viewModalTitle').textContent = 'Detail Data Pasien';
+            document.getElementById('viewModalBody').innerHTML = content;
+            document.getElementById('viewModal').classList.add('active');
+
+            // Show success notification
+            showNotification('Data pasien berhasil ditampilkan!', 'success');
+        }
+
+        function viewPatientMapping(index) {
+            const patient = patients[index];
+            const patientMappings = mappings.filter(mapping => mapping.patientId === patient.id);
+
+            if (patientMappings.length === 0) {
+                const content = `
+                    <div class="data-section">
+                        <h3>Data Pasien</h3>
+                        <div class="data-row">
+                            <span class="data-label">Nama Pasien:</span>
+                            <span class="data-value">${patient.name}</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">No Rekam Medis:</span>
+                            <span class="data-value">${patient.recordNumber}</span>
+                        </div>
+                    </div>
+                    <div class="data-section">
+                        <h3>Mapping Resume Medis</h3>
+                        <div class="data-row">
+                            <span class="data-value" style="text-align: center; width: 100%;">Belum ada mapping resume medis untuk pasien ini.</span>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('viewModalTitle').textContent = 'Mapping Resume Medis Pasien';
+                document.getElementById('viewModalBody').innerHTML = content;
+                document.getElementById('viewModal').classList.add('active');
+                showNotification('Belum ada mapping untuk pasien ini.', 'error');
+                return;
+            }
+
+            // Helper function to format code and display pairs
+            function formatCodeDisplay(codeString, displayString) {
+                if (!codeString || !displayString) return 'Tidak ada';
+                const codes = codeString.split(', ');
+                const displays = displayString.split(', ');
+                return codes.map((code, i) => `${code} - ${displays[i] || code}`).join('<br>');
+            }
+
+            let content = `
+                <div class="data-section">
+                    <h3>Data Pasien</h3>
+                    <div class="data-row">
+                        <span class="data-label">Nama Pasien:</span>
+                        <span class="data-value">${patient.name}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">No Rekam Medis:</span>
+                        <span class="data-value">${patient.recordNumber}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Jenis Kelamin:</span>
+                        <span class="data-value">${patient.gender === '248153007' ? 'Laki-laki' : patient.gender === '248152002' ? 'Perempuan' : patient.gender === '385633005' ? 'Tidak mengisi' : patient.gender === '261665006' ? 'Tidak dapat ditentukan' : 'Tidak diketahui'}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label">Usia:</span>
+                        <span class="data-value">${patient.age} tahun</span>
+                    </div>
+                </div>
+            `;
+
+            patientMappings.forEach((mapping, mapIndex) => {
+                content += `
+                    <div class="data-section">
+                        <h3>Mapping Resume Medis ${patientMappings.length > 1 ? (mapIndex + 1) : ''}</h3>
+                        <div class="data-row">
+                            <span class="data-label">Tanggal Masuk:</span>
+                            <span class="data-value">${mapping.admissionDate}</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Keluhan Utama:</span>
+                            <span class="data-value">${formatCodeDisplay(mapping.chiefComplaint, mapping.chiefComplaintDisplay)}</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Riwayat Penyakit:</span>
+                            <span class="data-value">${mapping.medicalHistoryDisplay || 'Tidak ada'}</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Diagnosis Utama:</span>
+                            <span class="data-value">${formatCodeDisplay(mapping.mainDiagnosis, mapping.diagnosisDisplay)}</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Diagnosis Sekunder:</span>
+                            <span class="data-value">${formatCodeDisplay(mapping.secondaryDiagnosis, mapping.secondaryDiagnosisDisplay)}</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Tindakan:</span>
+                            <span class="data-value">${formatCodeDisplay(mapping.procedure, mapping.procedureDisplay)}</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Obat:</span>
+                            <span class="data-value">${formatCodeDisplay(mapping.medication, mapping.medicationDisplay)}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('viewModalTitle').textContent = 'Mapping Resume Medis Pasien';
+            document.getElementById('viewModalBody').innerHTML = content;
+            document.getElementById('viewModal').classList.add('active');
+
+            // Show success notification
+            showNotification('Mapping resume medis pasien berhasil ditampilkan!', 'success');
+        }
+
+        function deletePatient(index) {
+            showDeleteConfirmation('data pasien', () => {
+                patients.splice(index, 1);
+                saveData();
+                renderPatientsTable();
+                updateStats();
+                showNotification('Data pasien berhasil dihapus!', 'success');
+            });
+        }
+
+        // Filter Options for Typeable Inputs
+        function filterOptions(inputId, dataArray) {
+            const input = document.getElementById(inputId);
+            const optionsDiv = document.getElementById(inputId + 'Options');
+            const query = input.value.toLowerCase();
+
+            if (query.length > 0 || input.readOnly) {
+                const filtered = query.length > 0 ? dataArray.filter(item =>
+                    item.display.toLowerCase().includes(query) || item.code.toLowerCase().includes(query)
+                ) : dataArray;
+
+                optionsDiv.innerHTML = filtered.map(item => {
+                    const isSelected = selectedItems[inputId].includes(item.code);
+                    return `<div class="multi-select-option ${isSelected ? 'selected' : ''}" onclick="toggleSelection('${inputId}', '${item.code}', '${item.display.replace(/'/g, "\\'")}')">${item.code} - ${item.display}</div>`;
+                }).join('');
+
+                optionsDiv.style.display = 'block';
+            } else {
+                optionsDiv.style.display = 'none';
+            }
+        }
+
+        // Toggle Selection for Multi-Select
+        function toggleSelection(inputId, code, display) {
+            const index = selectedItems[inputId].indexOf(code);
+            if (index > -1) {
+                selectedItems[inputId].splice(index, 1);
+            } else {
+                selectedItems[inputId].push(code);
+            }
+            updateSelectedDisplay(inputId);
+            // Clear the input field after selection
+            document.getElementById(inputId).value = '';
+            // Close dropdown immediately after selection
+            const optionsDiv = document.getElementById(inputId + 'Options');
+            optionsDiv.style.display = 'none';
+        }
+
+        // Update Selected Items Display
+        function updateSelectedDisplay(inputId) {
+            const selectedDiv = document.getElementById(inputId + 'Selected');
+            selectedDiv.innerHTML = selectedItems[inputId].map(code => {
+                const dataArray = getDataArray(inputId);
+                const item = dataArray.find(d => d.code === code);
+                return `<span class="selected-item">${item ? item.display : code}<span class="remove" onclick="toggleSelection('${inputId}', '${code}', '')">&times;</span></span>`;
+            }).join('');
+        }
+
+        // Get Data Array for Input ID
+        function getDataArray(inputId) {
+            switch(inputId) {
+                case 'chiefComplaint': return findingsData;
+                case 'medicalHistory': return findingsData;
+                case 'mainDiagnosis': return diagnosisData;
+                case 'secondaryDiagnosis': return diagnosisData;
+                case 'procedure': return proceduresData;
+                case 'medication': return medicationsData;
+                default: return [];
+            }
+        }
+
+        function selectOption(inputId) {
+            const select = document.getElementById(inputId + 'Select');
+            const input = document.getElementById(inputId);
+            const selectedOption = select.options[select.selectedIndex];
+
+            if (selectedOption.value) {
+                input.value = selectedOption.text;
+                select.style.display = 'none';
+            }
+        }
+
+        // Populate Select Options
+        function populateSelects() {
+            const medicalHistory = document.getElementById('medicalHistory');
+            const procedure = document.getElementById('procedure');
+
+            medicalHistory.innerHTML = '<option value="">Pilih Riwayat...</option>' +
+                findingsData.map(item => `<option value="${item.code}">${item.display}</option>`).join('');
+
+            procedure.innerHTML = '<option value="">Pilih Tindakan...</option>' +
+                proceduresData.map(item => `<option value="${item.code}">${item.display}</option>`).join('');
+        }
+
+        // Update Statistics
+        function updateStats() {
+            // Helper function to get unique codes from mappings for a field
+            function getUniqueCodes(field) {
+                const codes = new Set();
+                mappings.forEach(mapping => {
+                    if (mapping[field]) {
+                        mapping[field].split(', ').forEach(code => codes.add(code.trim()));
+                    }
+                });
+                return codes.size;
+            }
+
+            document.getElementById('totalMappings').textContent = mappings.length;
+            document.getElementById('totalPatients').textContent = patients.length;
+            document.getElementById('totalDiagnosis').textContent = diagnosisData.length;
+            document.getElementById('totalProcedures').textContent = proceduresData.length;
+            document.getElementById('totalMedications').textContent = medicationsData.length;
+            document.getElementById('totalFindings').textContent = findingsData.length;
+        }
+
+        // Update City Dropdown based on Province
+        function updateCityDropdown() {
+            const provinceSelect = document.getElementById('patientProvince');
+            const citySelect = document.getElementById('patientCity');
+            const selectedProvince = provinceSelect.value;
+
+            if (selectedProvince && provinceCities[selectedProvince]) {
+                citySelect.innerHTML = '<option value="">Pilih Kabupaten/Kota...</option>' +
+                    provinceCities[selectedProvince].map(city => `<option value="${city}">${city}</option>`).join('');
+            } else {
+                citySelect.innerHTML = '<option value="">Pilih Kabupaten/Kota...</option>';
+            }
+
+            // Reset subdistrict and village dropdowns
+            document.getElementById('patientSubdistrict').innerHTML = '<option value="">Pilih Kecamatan...</option>';
+            document.getElementById('patientVillage').innerHTML = '<option value="">Pilih Kelurahan...</option>';
+        }
+
+        // Update Subdistrict Dropdown based on City
+        function updateSubdistrictDropdown() {
+            const citySelect = document.getElementById('patientCity');
+            const subdistrictSelect = document.getElementById('patientSubdistrict');
+            const selectedCity = citySelect.value;
+
+            if (selectedCity && citySubdistricts[selectedCity]) {
+                subdistrictSelect.innerHTML = '<option value="">Pilih Kecamatan...</option>' +
+                    citySubdistricts[selectedCity].map(subdistrict => `<option value="${subdistrict}">${subdistrict}</option>`).join('');
+            } else {
+                subdistrictSelect.innerHTML = '<option value="">Pilih Kecamatan...</option>';
+            }
+
+            // Reset village dropdown
+            document.getElementById('patientVillage').innerHTML = '<option value="">Pilih Kelurahan...</option>';
+        }
+
+        // Update Village Dropdown based on Subdistrict
+        function updateVillageDropdown() {
+            const subdistrictSelect = document.getElementById('patientSubdistrict');
+            const villageSelect = document.getElementById('patientVillage');
+            const selectedSubdistrict = subdistrictSelect.value;
+
+            if (selectedSubdistrict && subdistrictVillages[selectedSubdistrict]) {
+                villageSelect.innerHTML = '<option value="">Pilih Kelurahan...</option>' +
+                    subdistrictVillages[selectedSubdistrict].map(village => `<option value="${village}">${village}</option>`).join('');
+            } else {
+                villageSelect.innerHTML = '<option value="">Pilih Kelurahan...</option>';
+            }
+        }
+
+        // Filter Patient Options
+        function filterPatientOptions() {
+            const input = document.getElementById('selectedPatient');
+            const optionsDiv = document.getElementById('selectedPatientOptions');
+            const query = input.value.toLowerCase();
+
+            if (query.length > 0) {
+                const filtered = patients.filter(patient =>
+                    patient.name.toLowerCase().includes(query) ||
+                    patient.id.toLowerCase().includes(query) ||
+                    patient.recordNumber.toLowerCase().includes(query)
+                );
+
+                optionsDiv.innerHTML = filtered.slice(0, 10).map((patient, index) => {
+                    return `<div class="multi-select-option" onclick="selectPatientOption(${patients.indexOf(patient)}, '${patient.name.replace(/'/g, "\\'")}', '${patient.id}')">${patient.name} (No Rekam Medis: ${patient.id})</div>`;
+                }).join('');
+
+                optionsDiv.style.display = 'block';
+            } else {
+                optionsDiv.style.display = 'none';
+            }
+        }
+
+        // Select Patient Option
+        function selectPatientOption(patientIndex, patientName, patientId) {
+            document.getElementById('selectedPatient').value = patientName + ' (No Rekam Medis: ' + patientId + ')';
+            document.getElementById('selectedPatientOptions').style.display = 'none';
+            // Store the selected patient index for populatePatientData
+            document.getElementById('selectedPatient').setAttribute('data-patient-index', patientIndex);
+            populatePatientData();
+        }
+
+        // Filter Poli Options
+        function filterPoliOptions() {
+            const input = document.getElementById('patientPoli');
+            const optionsDiv = document.getElementById('patientPoliOptions');
+            const query = input.value.toLowerCase();
+
+            if (query.length > 0) {
+                const filtered = poliData.filter(poli =>
+                    poli.toLowerCase().includes(query)
+                );
+
+                optionsDiv.innerHTML = filtered.slice(0, 10).map(poli => {
+                    return `<div class="multi-select-option" onclick="selectPoliOption('${poli}')">${poli}</div>`;
+                }).join('');
+
+                optionsDiv.style.display = 'block';
+            } else {
+                optionsDiv.style.display = 'none';
+            }
+        }
+
+        // Select Poli Option
+        function selectPoliOption(poli) {
+            document.getElementById('patientPoli').value = poli;
+            document.getElementById('patientPoliOptions').style.display = 'none';
+        }
+
+        // Close View Modal
+        function closeViewModal() {
+            document.getElementById('viewModal').classList.remove('active');
+        }
+
+        // Delete Confirmation Functions
+        function showDeleteConfirmation(itemName, callback) {
+            deleteItemName = itemName;
+            deleteCallback = callback;
+            document.getElementById('deleteMessage').textContent = `Apakah Anda yakin ingin menghapus ${itemName}?`;
+            document.getElementById('deleteModal').classList.add('active');
+        }
+
+        function cancelDelete() {
+            document.getElementById('deleteModal').classList.remove('active');
+            deleteCallback = null;
+            deleteItemName = '';
+        }
+
+        function confirmDelete() {
+            document.getElementById('deleteModal').classList.remove('active');
+            if (deleteCallback) {
+                deleteCallback();
+            }
+            deleteCallback = null;
+            deleteItemName = '';
+        }
+
+        // Initialize on load
+        window.onload = init;
+    </script>
+</body>
+</html>
